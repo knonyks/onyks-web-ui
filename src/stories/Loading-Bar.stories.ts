@@ -6,9 +6,9 @@ const meta: Meta = {
     title: 'ONYKS WebUI/Loading Bar',
     component: 'onyks-loading-bar',
     tags: ['autodocs'],
-    argTypes: 
+    argTypes:
     {
-        max: 
+        max:
         {
             control: 'number',
             description: 'Maximum value of the bar (e.g., 120).',
@@ -42,14 +42,14 @@ const meta: Meta = {
             table: { category: 'properties' }
         },
         radius:
-        {   
+        {
             control: { type: 'select' },
             options: OnyksSchemas.radius,
             table:
             {
                 category: 'properties'
             }
-        },
+        }
     },
     render: (args) => html`
         <onyks-loading-bar 
@@ -67,9 +67,9 @@ const meta: Meta = {
 export default meta;
 type Story = StoryObj;
 
-export const Default: Story = 
-{
-    args: 
+export const Default: Story =
+    {
+        args:
     {
         max: 120,
         'current-state': 60,
@@ -79,7 +79,7 @@ export const Default: Story =
         animated: false,
         radius: 'm'
     }
-};
+    };
 
 export const Colors: Story = {
     render: () => html`
@@ -101,35 +101,36 @@ export const InteractiveSimulation: Story = {
             <onyks-container gap="m" type="group">
                 <onyks-button background="lime" size="s"
                     
-                    @click=${() => 
+                    @click=${() =>
                     {
                         const bar = document.getElementById('bar') as (HTMLElement & { currentState: number | string; background: string }) | null;
                         if (!bar) return;
-                        
+
                         let current = 0;
-                        bar.currentState = 0
-                        
-                        const interval = setInterval(() => 
+                        bar.currentState = 0;
+
+                        const interval = setInterval(() =>
                         {
-                            current += Math.floor(Math.random() * 15) + 5; 
-                            if (current >= 100) 
+                            current += Math.floor(Math.random() * 15) + 5;
+                            if (current >= 100)
                             {
                                 current = 100;
                                 clearInterval(interval);
-                                bar.background = 'indigo'
+                                bar.background = 'indigo';
                             }
-                            bar.currentState = current.toString()
+                            bar.currentState = current.toString();
                         }, 500);
                     }}
                 >
                     Start download
                 </onyks-button >
                 <onyks-button background="indigo" size="s" 
-                    @click=${() => {
+                    @click=${() =>
+                    {
                         const bar = document.getElementById('bar') as (HTMLElement & { currentState: number | string; background: string }) | null;
                         if (!bar) return;
-                        bar.currentState = 0
-                        bar.background = 'lime'                 
+                        bar.currentState = 0;
+                        bar.background = 'lime';
                     }}
                 >
                     Reset
@@ -137,17 +138,17 @@ export const InteractiveSimulation: Story = {
             </onyks-container>
         </onyks-container>
     `,
-    parameters: 
+    parameters:
     {
-        docs: 
+        docs:
         {
-            description: 
+            description:
             {
                 story: 'Click the button to see how the bar smoothly reacts to `current-state` attribute changes in real-time.'
             },
             source:
             {
-                transform: (_originalCode: string) => 
+                transform: (_originalCode: string) =>
                 {
                     return `
 <script>
@@ -194,7 +195,7 @@ export const InteractiveSimulation: Story = {
 </onyks-container>
                     `;
                 }
-            },
+            }
         }
     }
 };

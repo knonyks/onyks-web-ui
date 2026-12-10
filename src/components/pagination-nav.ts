@@ -1,59 +1,59 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import { onyksStyleSize } from './_styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-pagination-nav')
-export class OnyksPaginationNav extends LitElement 
+export class OnyksPaginationNav extends LitElement
 {
-    @property({type: Number, reflect: true, attribute: 'max-index'}) maxIndex = 10;
-    @property({type: Number, reflect: true}) index = 1;
-    @property({type: Number, reflect: true, attribute: 'max-view'}) maxView = 5;
-    @property({type: String, reflect: true}) size: OnyksSize = 'm';
+    @property({ type: Number, reflect: true, attribute: 'max-index' }) maxIndex = 10;
+    @property({ type: Number, reflect: true }) index = 1;
+    @property({ type: Number, reflect: true, attribute: 'max-view' }) maxView = 5;
+    @property({ type: String, reflect: true }) size: OnyksSize = 'm';
 
-    willUpdate(changedProperties: any) 
+    willUpdate(changedProperties: any)
     {
-        if (changedProperties.has('index') || changedProperties.has('maxIndex')) 
+        if (changedProperties.has('index') || changedProperties.has('maxIndex'))
         {
-            if (this.index < 1) 
+            if (this.index < 1)
             {
                 this.index = 1;
             }
-            if (this.index > this.maxIndex) 
+            if (this.index > this.maxIndex)
             {
                 this.index = this.maxIndex;
             }
         }
     }
 
-    _changePage(newIndex: any) 
+    _changePage(newIndex: any)
     {
-        if (newIndex >= 1 && newIndex <= this.maxIndex && newIndex !== this.index) 
+        if (newIndex >= 1 && newIndex <= this.maxIndex && newIndex !== this.index)
         {
             this.index = newIndex;
-            
-            this.dispatchEvent(new CustomEvent('page-change', 
-            {
-                detail: {index: this.index},
-                bubbles: true,
-                composed: true
-            }));
+
+            this.dispatchEvent(new CustomEvent('page-change',
+                {
+                    detail: { index: this.index },
+                    bubbles: true,
+                    composed: true
+                }));
         }
     }
 
-    render() 
+    render()
     {
         let startPage = Math.max(1, this.index - Math.floor(this.maxView / 2));
         let endPage = startPage + Number(this.maxView - 1);
-        
-        if (endPage > this.maxIndex) 
+
+        if (endPage > this.maxIndex)
         {
             endPage = this.maxIndex;
             startPage = Math.max(1, endPage - this.maxView + 1);
         }
 
         const pages = [];
-        for (let i = startPage; i <= endPage; i++) 
+        for (let i = startPage; i <= endPage; i++)
         {
             pages.push(i);
         }
@@ -141,9 +141,9 @@ export class OnyksPaginationNav extends LitElement
     `, onyksStyleSize];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-pagination-nav': OnyksPaginationNav
     }

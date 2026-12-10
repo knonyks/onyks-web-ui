@@ -1,83 +1,83 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Unstable or unverified/Dialog',
-    component: 'onyks-dialog',
-    tags: ['autodocs'],
-    argTypes: 
+const meta: Meta =
     {
-      open: { control: 'boolean', table: { category: 'parameters' } },
-      title: { control: 'text', table: { category: 'parameters' } },
-      "corner-close": { control: 'boolean', table: { category: 'parameters' } },
-      "bottom-buttons": { control: 'boolean', table: { category: 'parameters' } },
-      modal: { control: 'boolean', table: { category: 'parameters' } },
-      'no-title': { control: 'boolean', table: { category: 'parameters' } },
-      text: { control: 'text', table: { category: 'slot' } },
-      "dialog-close":
+        title: 'ONYKS WebUI/Unstable or unverified/Dialog',
+        component: 'onyks-dialog',
+        tags: ['autodocs'],
+        argTypes:
+    {
+        open: { control: 'boolean', table: { category: 'parameters' } },
+        title: { control: 'text', table: { category: 'parameters' } },
+        'corner-close': { control: 'boolean', table: { category: 'parameters' } },
+        'bottom-buttons': { control: 'boolean', table: { category: 'parameters' } },
+        modal: { control: 'boolean', table: { category: 'parameters' } },
+        'no-title': { control: 'boolean', table: { category: 'parameters' } },
+        text: { control: 'text', table: { category: 'slot' } },
+        'dialog-close':
       {
           action: 'dialog-close',
           description: 'Emitted when user closes the dialog; click on the backdrop or corner close button',
-          table: 
+          table:
           {
               category: 'events',
-              type: { summary: 'void' },
+              type: { summary: 'void' }
           }
       },
-      "close-end":
+        'close-end':
       {
           action: 'close-end',
           description: 'Emitted when the dialog closing animation finishes completely.',
-          table: 
+          table:
           {
               category: 'events',
-              type: { summary: 'void' },
+              type: { summary: 'void' }
           }
       },
-      "scroll-target":
+        'scroll-target':
       {
           control: 'text',
           description: 'Selector of the element to block scrolling when the dialog is open. Use "none" to disable scroll blocking.',
           table:
           {
               category: 'parameters',
-              type: { summary: 'string' },
+              type: { summary: 'string' }
           }
       },
-      "size":
+        'size':
       {
-          control: 
-          { 
-              type: 'select' 
+          control:
+          {
+              type: 'select'
           },
           options: ['s', 'm', 'l', 'xl'],
-          table: 
+          table:
           {
               category: 'parameters'
           }
       },
-      "title-size":
+        'title-size':
       {
-        control: 
-        { 
-            type: 'select' 
+          control:
+        {
+            type: 'select'
         },
-        options: ['s', 'm', 'l', 'xl'],
-        table: 
+          options: ['s', 'm', 'l', 'xl'],
+          table:
         {
             category: 'parameters'
         }
       }
     },
-    render: (args) => html`
+        render: (args) => html`
       <onyks-dialog scroll-target="none"
       ?no-title=${args['no-title']} 
       ?open=${args.open} 
       title="${args.title}" 
-      ?corner-close="${args["corner-close"]}" 
+      ?corner-close="${args['corner-close']}" 
       ?modal="${args.modal}"
-      ?bottom-buttons="${args["bottom-buttons"]}"
+      ?bottom-buttons="${args['bottom-buttons']}"
       size="${args['size']}"
       title-size="${args['title-size']}"
       @dialog-close=${console.log}
@@ -85,13 +85,13 @@ const meta: Meta =
         ${args.text}
       </onyks-dialog>
     `,
-    parameters:
+        parameters:
     {
         docs:
         {
             source:
             {
-                transform: (_originalCode: string, storyContext: any) => 
+                transform: (_originalCode: string, storyContext: any) =>
                 {
                     const { args } = storyContext;
                     return `
@@ -101,110 +101,110 @@ const meta: Meta =
                         dialog.addEventListener('close-end', console.log)
                       </script>
 
-                      <onyks-dialog${args.open ? ' open' : ''} title="${args.title}"${args["corner-close"] ? ' corner-close' : ''}${args["bottom-buttons"] ? ' bottom-buttons' : ''}${args["modal"] ? ' modal' : ''} scroll-target="${args['scroll-target']}" size="${args.size}" title-size="${args['title-size']}"${args["no-title"] ? ' no-title' : ''}>
+                      <onyks-dialog${args.open ? ' open' : ''} title="${args.title}"${args['corner-close'] ? ' corner-close' : ''}${args['bottom-buttons'] ? ' bottom-buttons' : ''}${args['modal'] ? ' modal' : ''} scroll-target="${args['scroll-target']}" size="${args.size}" title-size="${args['title-size']}"${args['no-title'] ? ' no-title' : ''}>
                         ${args.text}
                       </onyks-dialog>
                     `;
                 }
-            },
+            }
         }
     },
-    decorators: [
-      (story) => html`<div style="min-height: 500px; padding: 2rem;">
+        decorators: [
+            (story) => html`<div style="min-height: 500px; padding: 2rem;">
         ${story()}
       </div>`
-    ],
-};
+        ]
+    };
 
 export default meta;
 type Story = StoryObj;
 
-export const Base: Story = 
-{
-  args: 
+export const Base: Story =
+    {
+        args:
   {
-    open: true,
-    title: 'A dialog title',
-    "corner-close": false,
-    "bottom-buttons": false,
-    modal: false,
-    text: 'A dialog content',
-    'scroll-target': 'none',
-    size: 'm',
-    'title-size': 'm',
-    'no-title': false
+      open: true,
+      title: 'A dialog title',
+      'corner-close': false,
+      'bottom-buttons': false,
+      modal: false,
+      text: 'A dialog content',
+      'scroll-target': 'none',
+      size: 'm',
+      'title-size': 'm',
+      'no-title': false
   }
-};
+    };
 
-export const WithButtons: Story = 
-{
-  args: 
+export const WithButtons: Story =
+    {
+        args:
   {
-    open: true,
-    title: 'A dialog title',
-    noTitle: false,
-    "corner-close": false,
-    "bottom-buttons": true,
-    modal: false,
-    text: 'A dialog content',
-    'scroll-target': 'none',
-    size: 'm',
-    'title-size': 'm'
+      open: true,
+      title: 'A dialog title',
+      noTitle: false,
+      'corner-close': false,
+      'bottom-buttons': true,
+      modal: false,
+      text: 'A dialog content',
+      'scroll-target': 'none',
+      size: 'm',
+      'title-size': 'm'
   },
-  parameters:
+        parameters:
   {
       docs:
       {
           source:
           {
-              transform: (_originalCode: string, storyContext: any) => 
+              transform: (_originalCode: string, storyContext: any) =>
               {
                   const { args } = storyContext;
                   return `
-                    <onyks-dialog ${args.open ? 'open' : ''} title="${args.title}" ${args["corner-close"] ? 'corner-close' : ''} ${args.modal ? 'modal' : ''}${args["bottom-buttons"] ? 'bottom-buttons' : ''}>
+                    <onyks-dialog ${args.open ? 'open' : ''} title="${args.title}" ${args['corner-close'] ? 'corner-close' : ''} ${args.modal ? 'modal' : ''}${args['bottom-buttons'] ? 'bottom-buttons' : ''}>
                       ${args.text}
                         <onyks-button slot="footer" background="red">Cancel</onyks-button>
                         <onyks-button slot="footer" background="yellow">OK</onyks-button>
                     </onyks-dialog>
                   `;
               }
-          },
+          }
       }
   },
-  render: (args) => html`
-    <onyks-dialog scroll-target="none" ?open=${args.open} title="${args.title}" ?no-title="${args.noTitle}" ?corner-close="${args["corner-close"]}" ?modal="${args.modal}" ?bottom-buttons="${args["bottom-buttons"]}" @dialog-close=${args['dialog-close']} @close-end=${args['close-end']}>
+        render: (args) => html`
+    <onyks-dialog scroll-target="none" ?open=${args.open} title="${args.title}" ?no-title="${args.noTitle}" ?corner-close="${args['corner-close']}" ?modal="${args.modal}" ?bottom-buttons="${args['bottom-buttons']}" @dialog-close=${args['dialog-close']} @close-end=${args['close-end']}>
       ${args.text}
         <onyks-button slot="footer" background="red">Cancel</onyks-button>
         <onyks-button slot="footer" background="yellow">OK</onyks-button>
     </onyks-dialog>
-  `,
-};
+  `
+    };
 
-export const WithLongContent: Story = 
-{
-  args: 
+export const WithLongContent: Story =
+    {
+        args:
   {
-    open: true,
-    title: 'A dialog title',
-    noTitle: false,
-    "corner-close": false,
-    "bottom-buttons": true,
-    modal: false,
-    'scroll-target': 'none',
-    size: 'm',
-    'title-size': 'm'
+      open: true,
+      title: 'A dialog title',
+      noTitle: false,
+      'corner-close': false,
+      'bottom-buttons': true,
+      modal: false,
+      'scroll-target': 'none',
+      size: 'm',
+      'title-size': 'm'
   },
-  parameters:
+        parameters:
   {
       docs:
       {
           source:
           {
-              transform: (_originalCode: string, storyContext: any) => 
+              transform: (_originalCode: string, storyContext: any) =>
               {
                   const { args } = storyContext;
                   return `
-                    <onyks-dialog ${args.open ? 'open' : ''} title="${args.title}" ${args["corner-close"] ? 'corner-close' : ''} ${args.modal ? 'modal' : ''}${args["bottom-buttons"] ? 'bottom-buttons' : ''}>
+                    <onyks-dialog ${args.open ? 'open' : ''} title="${args.title}" ${args['corner-close'] ? 'corner-close' : ''} ${args.modal ? 'modal' : ''}${args['bottom-buttons'] ? 'bottom-buttons' : ''}>
                         <p>
                           Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed a est id nisi mattis pretium. 
                           In lobortis leo et arcu dignissim efficitur. Curabitur ac mattis magna. Vivamus vestibulum, urna ut 
@@ -229,11 +229,11 @@ export const WithLongContent: Story =
                     </onyks-dialog>
                   `;
               }
-          },
+          }
       }
   },
-  render: (args) => html`
-    <onyks-dialog scroll-target="none" ?open=${args.open} title="${args.title}" ?no-title="${args.noTitle}" ?corner-close="${args["corner-close"]}" ?modal="${args.modal}" ?bottom-buttons="${args["bottom-buttons"]}" @dialog-close=${args['dialog-close']} @close-end=${args['close-end']}>
+        render: (args) => html`
+    <onyks-dialog scroll-target="none" ?open=${args.open} title="${args.title}" ?no-title="${args.noTitle}" ?corner-close="${args['corner-close']}" ?modal="${args.modal}" ?bottom-buttons="${args['bottom-buttons']}" @dialog-close=${args['dialog-close']} @close-end=${args['close-end']}>
 
       <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed a est id nisi mattis pretium. 
       In lobortis leo et arcu dignissim efficitur. Curabitur ac mattis magna. Vivamus vestibulum, urna ut 
@@ -283,37 +283,37 @@ export const WithLongContent: Story =
   <onyks-button slot="footer" background="red">Cancel</onyks-button>
         <onyks-button slot="footer" background="yellow">OK</onyks-button>
     </onyks-dialog>
-  `,
-};
+  `
+    };
 
-export const CSSEdit: Story = 
-{
-  args: 
+export const CSSEdit: Story =
+    {
+        args:
   {
-    open: true,
-    title: 'A dialog title',
-    noTitle: false,
-    "corner-close": false,
-    "bottom-buttons": true,
-    modal: false,
-    text: 'A dialog content',
-    'scroll-target': 'none',
-    size: 'm',
-    'title-size': 'm'
+      open: true,
+      title: 'A dialog title',
+      noTitle: false,
+      'corner-close': false,
+      'bottom-buttons': true,
+      modal: false,
+      text: 'A dialog content',
+      'scroll-target': 'none',
+      size: 'm',
+      'title-size': 'm'
   },
-  parameters:
+        parameters:
   {
       docs:
       {
-        description: 
+          description:
         {
-          story: 'There is a possibility to edit the main parts of the dialog. The user can change the \
+            story: 'There is a possibility to edit the main parts of the dialog. The user can change the \
           whole window of the dialog (container of the dialog). The title part of the dialog (title), the part which is \
           responsbile of showing content (content) and also the footer part (footer).'
         },
-        source:
+          source:
         {
-            transform: (_originalCode: string, storyContext: any) => 
+            transform: (_originalCode: string, storyContext: any) =>
             {
                 const { args } = storyContext;
                 return `
@@ -341,17 +341,17 @@ export const CSSEdit: Story =
                   </style>
                   
                   
-                  <onyks-dialog ${args.open ? 'open' : ''} title="${args.title}" ${args["corner-close"] ? 'corner-close' : ''} ${args.modal ? 'modal' : ''}${args["bottom-buttons"] ? 'bottom-buttons' : ''}>
+                  <onyks-dialog ${args.open ? 'open' : ''} title="${args.title}" ${args['corner-close'] ? 'corner-close' : ''} ${args.modal ? 'modal' : ''}${args['bottom-buttons'] ? 'bottom-buttons' : ''}>
                     ${args.text}
                       <onyks-button slot="footer" background="red">Cancel</onyks-button>
                       <onyks-button slot="footer" background="yellow">OK</onyks-button>
                   </onyks-dialog>
                 `;
             }
-        },
+        }
       }
   },
-  render: (args) => html`
+        render: (args) => html`
     <style>
       #myDialog::part(container)
       {
@@ -375,10 +375,10 @@ export const CSSEdit: Story =
       }
     </style>  
   
-  <onyks-dialog scroll-target="none" id="myDialog" ?open=${args.open} title="${args.title}" ?no-title="${args.noTitle}" ?corner-close="${args["corner-close"]}" ?modal="${args.modal}" ?bottom-buttons="${args["bottom-buttons"]}" @dialog-close=${args['dialog-close']} @close-end=${args['close-end']}>
+  <onyks-dialog scroll-target="none" id="myDialog" ?open=${args.open} title="${args.title}" ?no-title="${args.noTitle}" ?corner-close="${args['corner-close']}" ?modal="${args.modal}" ?bottom-buttons="${args['bottom-buttons']}" @dialog-close=${args['dialog-close']} @close-end=${args['close-end']}>
       ${args.text}
         <onyks-button slot="footer" background="red">Cancel</onyks-button>
         <onyks-button slot="footer" background="yellow">OK</onyks-button>
     </onyks-dialog>
-  `,
-};
+  `
+    };

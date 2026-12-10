@@ -22,7 +22,8 @@ const columnWidth = (narrow: boolean) => (narrow ? 'max-content' : 'auto');
  * <onyks-table>
  * ===================================================================== */
 @customElement('onyks-table')
-export class Onyks_Table extends LitElement {
+export class Onyks_Table extends LitElement
+{
 
     @property({ type: Array }) data: TableRow[] = [];
     @property({ type: Array }) columns: TableColumn[] = [];
@@ -39,15 +40,18 @@ export class Onyks_Table extends LitElement {
     @state() private _htmlModeColumns = '';
     private _scrolledToEnd = false;
 
-    getSelectedRows(selectionKey = 'selected'): TableRow[] {
+    getSelectedRows(selectionKey = 'selected'): TableRow[]
+    {
         return this._rows.filter(row => row[selectionKey] === true);
     }
 
-    setColumnVisibility(key: string, hidden: boolean) {
+    setColumnVisibility(key: string, hidden: boolean)
+    {
         this.columns = this._resolveColumns().map(col => (col.key === key ? { ...col, hidden } : col));
     }
 
-    isRowExpanded(index: number): boolean {
+    isRowExpanded(index: number): boolean
+    {
         const row = this._rows[index];
         if (!this._canRowExpand(row, index)) return false;
 
@@ -55,7 +59,8 @@ export class Onyks_Table extends LitElement {
         return this._clickedRows.has(key) ? this._clickedRows.get(key)! : this.rowExpanded;
     }
 
-    toggleRow(index: number, expanded?: boolean) {
+    toggleRow(index: number, expanded?: boolean)
+    {
         const row = this._rows[index];
         if (!this._canRowExpand(row, index)) return;
 
@@ -64,28 +69,33 @@ export class Onyks_Table extends LitElement {
         this._rememberRow(index, next);
     }
 
-    expandAll() {
+    expandAll()
+    {
         this._clickedRows = new Map();
         this.rowExpanded = true;
     }
 
-    collapseAll() {
+    collapseAll()
+    {
         this._clickedRows = new Map();
         this.rowExpanded = false;
     }
 
-    refresh() {
+    refresh()
+    {
         this._measureHtmlColumns();
         this.requestUpdate();
     }
 
-    renderDefaultDetails(row: TableRow) {
+    renderDefaultDetails(row: TableRow)
+    {
         const detailColumns = this._resolveColumns().filter(
             col => col.details !== false && !this._isCheckboxColumn(col.key)
         );
         return html`
             <dl class="details-list">
-                ${detailColumns.map(col => {
+                ${detailColumns.map(col =>
+                {
                     const value = row[col.key];
                     const isEmpty = value === null || value === undefined || value === '';
                     return html`<dt>${col.label || col.key}</dt><dd>${isEmpty ? '—' : value}</dd>`;
@@ -94,12 +104,13 @@ export class Onyks_Table extends LitElement {
         `;
     }
 
-
-    protected willUpdate(changed: PropertyValues<this>) {
+    protected willUpdate(changed: PropertyValues<this>)
+    {
         if (changed.has('rowExpanded')) this._clickedRows = new Map();
     }
 
-    render() {
+    render()
+    {
         const isHtmlMode = this._resolveColumns().length === 0;
         return html`
             <div class="scroll" part="scroll" style="max-height: ${this.maxHeight || '100%'};" @scroll=${this._onScroll}>
@@ -108,7 +119,8 @@ export class Onyks_Table extends LitElement {
         `;
     }
 
-    private _renderHtmlMode() {
+    private _renderHtmlMode()
+    {
         return html`
             <div class="grid" style="grid-template-columns: ${this._htmlModeColumns || 'auto'};">
                 <slot @slotchange=${this._measureHtmlColumns}></slot>
@@ -116,11 +128,12 @@ export class Onyks_Table extends LitElement {
         `;
     }
 
-    private _renderJsMode() {
+    private _renderJsMode()
+    {
         const columns = this._resolveColumns().filter(col => !col.hidden);
         const widths = [
             ...(this.expandable ? [columnWidth(true)] : []),
-            ...columns.map(col => columnWidth(this._isCheckboxColumn(col.key))),
+            ...columns.map(col => columnWidth(this._isCheckboxColumn(col.key)))
         ].join(' ');
 
         return html`
@@ -135,12 +148,15 @@ export class Onyks_Table extends LitElement {
         `;
     }
 
-    private _renderHeaderRow(columns: TableColumn[]) {
+    private _renderHeaderRow(columns: TableColumn[])
+    {
         return html`
             <onyks-row header part="header-row">
                 ${this.expandable ? html`<onyks-col header expander size=${this.size}></onyks-col>` : nothing}
-                ${columns.map(col => {
-                    if (!this._isCheckboxColumn(col.key)) {
+                ${columns.map(col =>
+                {
+                    if (!this._isCheckboxColumn(col.key))
+                    {
                         return html`<onyks-col header size=${this.size}>${col.label ?? col.key}</onyks-col>`;
                     }
                     const allChecked = this._rows.length > 0 && this._rows.every(row => row[col.key] === true);
@@ -158,7 +174,8 @@ export class Onyks_Table extends LitElement {
         `;
     }
 
-    private _renderDataRow(row: TableRow, index: number, columns: TableColumn[]) {
+    private _renderDataRow(row: TableRow, index: number, columns: TableColumn[])
+    {
         const expanded = this.isRowExpanded(index);
 
         return html`
@@ -183,9 +200,11 @@ export class Onyks_Table extends LitElement {
         `;
     }
 
-    private _renderCell(row: TableRow, index: number, col: TableColumn) {
+    private _renderCell(row: TableRow, index: number, col: TableColumn)
+    {
         const value = row[col.key];
-        if (typeof value === 'boolean') {
+        if (typeof value === 'boolean')
+        {
             return html`
                 <onyks-col
                     checkbox
@@ -198,74 +217,86 @@ export class Onyks_Table extends LitElement {
         return html`<onyks-col size=${this.size} part="cell">${value ?? ''}</onyks-col>`;
     }
 
-    private _onRowToggle(e: CustomEvent) {
+    private _onRowToggle(e: CustomEvent)
+    {
         const index = Number((e.target as HTMLElement).dataset.index);
         if (!this._rows[index]) return;
         this._rememberRow(index, e.detail.expanded);
     }
 
-    private _rememberRow(index: number, expanded: boolean) {
+    private _rememberRow(index: number, expanded: boolean)
+    {
         const row = this._rows[index];
         this._clickedRows = new Map(this._clickedRows).set(this._rowId(row, index), expanded);
 
         this.dispatchEvent(new CustomEvent('row-toggle', {
             detail: { rowIndex: index, row, expanded },
             bubbles: true,
-            composed: true,
+            composed: true
         }));
     }
 
-    private _setCellValue(rowIndex: number, key: string, checked: boolean) {
+    private _setCellValue(rowIndex: number, key: string, checked: boolean)
+    {
         this.data = this._rows.map((row, i) => (i === rowIndex ? { ...row, [key]: checked } : row));
         this.dispatchEvent(new CustomEvent('checkbox-click', {
             detail: { type: 'row', rowIndex, key, checked, rowData: this.data[rowIndex] },
             bubbles: true,
-            composed: true,
+            composed: true
         }));
     }
 
-    private _setColumnValue(key: string, checked: boolean) {
+    private _setColumnValue(key: string, checked: boolean)
+    {
         this.data = this._rows.map(row => ({ ...row, [key]: checked }));
         this.dispatchEvent(new CustomEvent('checkbox-click', {
             detail: { type: 'all', key, checked },
             bubbles: true,
-            composed: true,
+            composed: true
         }));
     }
 
-    private _onScroll(e: Event) {
+    private _onScroll(e: Event)
+    {
         const el = e.currentTarget as HTMLElement;
         const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight <= this.scrollThreshold;
-        if (atEnd && !this._scrolledToEnd) {
+        if (atEnd && !this._scrolledToEnd)
+        {
             this.dispatchEvent(new CustomEvent('scroll-end', { bubbles: true, composed: true }));
         }
         this._scrolledToEnd = atEnd;
     }
 
-    private get _rows(): TableRow[] {
+    private get _rows(): TableRow[]
+    {
         return this.data ?? [];
     }
 
-    private _resolveColumns(): TableColumn[] {
+    private _resolveColumns(): TableColumn[]
+    {
         if (this.columns?.length) return this.columns;
         const first = this._rows[0];
         return first ? Object.keys(first).map(key => ({ key, label: key })) : [];
     }
 
-    private _isCheckboxColumn(key: string): boolean {
+    private _isCheckboxColumn(key: string): boolean
+    {
         const first = this._rows[0];
         return !!first && typeof first[key] === 'boolean';
     }
 
-    private _canRowExpand(row: TableRow | undefined, index: number): row is TableRow {
+    private _canRowExpand(row: TableRow | undefined, index: number): row is TableRow
+    {
         return this.expandable && !!row && this.canExpand(row, index);
     }
 
-    private _rowId(row: TableRow, index: number): unknown {
+    private _rowId(row: TableRow, index: number): unknown
+    {
         return row?.[this.rowKey] ?? index;
     }
 
-    private _measureHtmlColumns() {
+    private _measureHtmlColumns()
+    {
         const firstRow = this.querySelector(':scope > onyks-row');
         const cells = firstRow ? Array.from(firstRow.querySelectorAll(':scope > onyks-col:not([hide])')) : [];
         this._htmlModeColumns = cells
@@ -344,25 +375,31 @@ export class Onyks_Table extends LitElement {
 // RZĄD / ROW
 // =====================================================================
 @customElement('onyks-row')
-export class Onyks_Row extends LitElement {
+export class Onyks_Row extends LitElement
+{
     @property({ type: Boolean, reflect: true }) header = false;
     @property({ type: Boolean, reflect: true }) expanded = false;
 
-    toggle(expanded = !this.expanded) {
+    toggle(expanded = !this.expanded)
+    {
         if (expanded === this.expanded) return;
         this.expanded = expanded;
         this.dispatchEvent(new CustomEvent('row-toggle', { detail: { expanded }, bubbles: true }));
     }
 
-    protected updated(changed: PropertyValues<this>) {
-        if (changed.has('expanded')) {
-            this.querySelectorAll<Onyks_Col>(':scope > onyks-col[expander]').forEach(col => {
+    protected updated(changed: PropertyValues<this>)
+    {
+        if (changed.has('expanded'))
+        {
+            this.querySelectorAll<Onyks_Col>(':scope > onyks-col[expander]').forEach(col =>
+            {
                 col.expanded = this.expanded;
             });
         }
     }
 
-    render() {
+    render()
+    {
         return html`<slot></slot><slot name="details"></slot>`;
     }
 
@@ -406,7 +443,8 @@ export class Onyks_Row extends LitElement {
 // KOLUMNA / COL
 // =====================================================================
 @customElement('onyks-col')
-export class Onyks_Col extends LitElement {
+export class Onyks_Col extends LitElement
+{
     @property({ type: Boolean, reflect: true }) header = false;
     @property({ type: Boolean, reflect: true }) checkbox = false;
     @property({ type: Boolean }) checked = false;
@@ -415,13 +453,16 @@ export class Onyks_Col extends LitElement {
     @property({ type: String, reflect: true }) size?: TableSize;
     @property({ type: Boolean, reflect: true }) hide = false;
 
-    connectedCallback() {
+    connectedCallback()
+    {
         super.connectedCallback();
         if (this.expander) this.expanded = !!this.closest('onyks-row')?.hasAttribute('expanded');
     }
 
-    render() {
-        if (this.expander && !this.header) {
+    render()
+    {
+        if (this.expander && !this.header)
+        {
             return html`
                 <button
                     class="expander"
@@ -437,7 +478,8 @@ export class Onyks_Col extends LitElement {
                 </button>
             `;
         }
-        if (this.checkbox) {
+        if (this.checkbox)
+        {
             return html`
                 <onyks-checkbox
                     size=${this.size ?? 'm'}
@@ -449,16 +491,18 @@ export class Onyks_Col extends LitElement {
         return html`<slot></slot>`;
     }
 
-    private _onExpanderClick() {
+    private _onExpanderClick()
+    {
         (this.closest('onyks-row') as Onyks_Row | null)?.toggle();
     }
 
-    private _onCheckboxChange(e: Event) {
+    private _onCheckboxChange(e: Event)
+    {
         this.checked = Boolean((e.target as { checked?: boolean }).checked);
         this.dispatchEvent(new CustomEvent('checkbox-change', {
             detail: { checked: this.checked },
             bubbles: true,
-            composed: true,
+            composed: true
         }));
     }
 
@@ -536,7 +580,8 @@ export class Onyks_Col extends LitElement {
     `;
 }
 
-declare global {
+declare global
+{
     interface HTMLElementTagNameMap {
         'onyks-table': Onyks_Table;
         'onyks-row': Onyks_Row;

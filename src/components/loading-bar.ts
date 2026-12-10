@@ -4,7 +4,7 @@ import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-loading-bar')
-export class OnyksLoadingBar extends LitElement 
+export class OnyksLoadingBar extends LitElement
 {
     @property({ type: Number, reflect: true }) max = 100;
     @property({ type: Number, attribute: 'current-state', reflect: true }) currentState = 0;
@@ -14,14 +14,14 @@ export class OnyksLoadingBar extends LitElement
     @property({ type: Boolean, reflect: true }) animated = false;
     @property({ type: String, reflect: true }) radius: 's' | 'm' | 'l' | 'xl' = 'm';
 
-    get percentage() 
+    get percentage()
     {
         if (this.max <= 0) return 0;
         const calc = (this.currentState / this.max) * 100;
-        return Math.min(100, Math.max(0, calc)); 
+        return Math.min(100, Math.max(0, calc));
     }
 
-    render() 
+    render()
     {
         return html`
             <div class="track">

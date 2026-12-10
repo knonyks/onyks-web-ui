@@ -1,28 +1,28 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
-import { OnyksStyles } from '../utils/styles'
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import { OnyksStyles } from '../utils/styles';
 import { onyksIconChar, onyksIconStyle } from '../utils/icons';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-tag')
-export class OnyksTag extends LitElement 
+export class OnyksTag extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: Boolean, reflect: true})
-    closable = false
+    @property({ type: Boolean, reflect: true })
+    closable = false;
 
-    @property({type: String, reflect: true})
-    icon = 'F5B2'
+    @property({ type: String, reflect: true })
+    icon = 'F5B2';
 
-    @property({type: String, reflect: true})
-    background = 'green'
+    @property({ type: String, reflect: true })
+    background = 'green';
 
     private handleClose = () =>
     {
-        this.dispatchEvent(new CustomEvent('close', {bubbles: true, composed: true}))
-    }
+        this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
+    };
 
     render()
     {
@@ -31,7 +31,7 @@ export class OnyksTag extends LitElement
             ${glyph ? html`<span class="tag-icon onyks-icon" part="icon" aria-hidden="true">${glyph}</span>` : ''}
             <span class="text"><slot></slot></span>
             ${this.closable ? html`<span class="close-icon" @click=${this.handleClose}></span>` : ''}
-        `
+        `;
     }
 
     static styles = [css`
@@ -70,12 +70,12 @@ export class OnyksTag extends LitElement
             gap: var(--onyks-spacing-sm);
             max-width: 300px;
         }
-    `, onyksIconStyle, OnyksStyles.size(''), OnyksStyles.background()]
+    `, onyksIconStyle, OnyksStyles.size(''), OnyksStyles.background()];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-tag': OnyksTag
     }

@@ -1,29 +1,29 @@
-import {LitElement, css, html} from 'lit'
-import {customElement} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import { onyksIconChar, onyksIconStyle } from '../utils/icons';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-tile')
-export class OnyksTile extends LitElement 
+export class OnyksTile extends LitElement
 {
-    @property({type: String, reflect: true}) 
-    icon = "F62A";
+    @property({ type: String, reflect: true })
+    icon = 'F62A';
 
     @property({ type: Boolean, reflect: true })
     selected = false;
 
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: String, reflect: true})
-    gap = "m"
+    @property({ type: String, reflect: true })
+    gap = 'm';
 
-    @property({type: String, reflect: true})
-    padding = "m"
+    @property({ type: String, reflect: true })
+    padding = 'm';
 
-    render() 
+    render()
     {
         return html`
             <span class="icon onyks-icon" part="icon" aria-hidden="true">${onyksIconChar(this.icon)}</span>
@@ -72,9 +72,9 @@ export class OnyksTile extends LitElement
     `, onyksIconStyle, OnyksStyles.size(), OnyksStyles.padding(), OnyksStyles.gap()];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-tile': OnyksTile
     }

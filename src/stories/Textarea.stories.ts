@@ -84,15 +84,16 @@ const meta: Meta = {
             control: { type: 'boolean' },
             description: 'Whether the textarea has an error',
             table: { category: 'Textarea Properties' }
-        },
+        }
     },
-    
+
     parameters: {
-      docs: {
-        source: {
-          transform: (_originalCode: string, storyContext: any) => {
-            const { args } = storyContext;
-            return `
+        docs: {
+            source: {
+                transform: (_originalCode: string, storyContext: any) =>
+                {
+                    const { args } = storyContext;
+                    return `
             <onyks-textarea 
                 size="${args.size}" 
                 placeholder="${args.placeholder}" 
@@ -107,10 +108,10 @@ const meta: Meta = {
                 ${args.readonly ? 'readonly' : ''} 
                 ${args.required ? 'required' : ''}
             ></onyks-textarea>`;
+                }
             }
-        },
-      }
-    },
+        }
+    }
 };
 
 export default meta;

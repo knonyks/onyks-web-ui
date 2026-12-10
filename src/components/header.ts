@@ -1,21 +1,20 @@
-import {LitElement, css, html} from 'lit'
-import {customElement} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksTextSize } from '../utils/types';
 
-
 @customElement('onyks-header')
 export class OnyksHeader extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksTextSize = 'm';
 
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     color = 'none';
 
-    @property({type: Boolean, reflect: true})
-    underline = false
+    @property({ type: Boolean, reflect: true })
+    underline = false;
 
     render()
     {
@@ -62,9 +61,9 @@ export class OnyksHeader extends LitElement
     `, OnyksStyles.size(), OnyksStyles.color(), OnyksStyles.background('::after', 'color')];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-header': OnyksHeader
     }

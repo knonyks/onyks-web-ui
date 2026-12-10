@@ -1,33 +1,33 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Unstable or unverified/File Explorer',
-    component: 'onyks-file-explorer',
-    tags: ['autodocs'],
-    argTypes: 
+const meta: Meta =
     {
-        size: 
+        title: 'ONYKS WebUI/Unstable or unverified/File Explorer',
+        component: 'onyks-file-explorer',
+        tags: ['autodocs'],
+        argTypes:
+    {
+        size:
         {
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        multiple: 
+        multiple:
         {
             control: { type: 'boolean' },
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        content: 
+        content:
         {
-            table: 
+            table:
             {
                 category: 'parameters'
             }
@@ -35,43 +35,43 @@ const meta: Meta =
         'types':
         {
             description: '**Property  in JavaScript:** `types`',
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        'empty-alert': 
+        'empty-alert':
         {
             control: { type: 'text' },
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        'enter-folder': 
+        'enter-folder':
         {
             action: 'enter-folder',
             description: 'Emit when user enter the folder; double click on the folder',
-            table: 
+            table:
             {
                 category: 'events',
-                type: { summary: '{ folder: {type, name} }' },
-                
+                type: { summary: '{ folder: {type, name} }' }
+
             }
         },
-        'getSelectedItems()': 
+        'getSelectedItems()':
         {
             action: 'getSelectedItems()',
             description: 'Gives a list of selected files and folders',
-            table: 
+            table:
             {
                 category: 'functions',
-                type: { summary: '[{type, name}]' },
-                
+                type: { summary: '[{type, name}]' }
+
             }
         }
     },
-    render: (args) => html`
+        render: (args) => html`
         <onyks-file-explorer id="x"
         size=${args.size} 
         ?multiple=${args.multiple} 
@@ -83,15 +83,15 @@ const meta: Meta =
         
         </onyks-file-explorer>
         
-        <onyks-button style="margin-top: var(--onyks-spacing-md)" @click=${() => {console.log((document.querySelector('#x') as any)?.getSelectedItems())}}>Get Selected</onyks-button>
+        <onyks-button style="margin-top: var(--onyks-spacing-md)" @click=${() => {console.log((document.querySelector('#x') as any)?.getSelectedItems());}}>Get Selected</onyks-button>
         `,
-    parameters:
+        parameters:
     {
         docs:
         {
             source:
             {
-                transform: (_originalCode: string, storyContext: any) => 
+                transform: (_originalCode: string, storyContext: any) =>
                 {
                     const { args } = storyContext;
                     return `
@@ -105,104 +105,105 @@ const meta: Meta =
                         })
                     </script>
 
-                    <onyks-file-explorer size="${args.size}"${args.multiple? ' multiple':''} empty-alert="${args['empty-alert']}"></onyks-file-explorer>       
+                    <onyks-file-explorer size="${args.size}"${args.multiple ? ' multiple' : ''} empty-alert="${args['empty-alert']}"></onyks-file-explorer>       
                     
                     <onyks-button>Get Selected</onyks-button>
                     `;
                 }
-            },
+            }
         }
     }
-};
+    };
 
 export default meta;
 type Story = StoryObj;
 
-export const Base: Story = 
-{
-  args: 
-  {
-    size: 'm',
-    multiple: false,
-    content: [
-      {type: 'folder', name: "Kanye West"},
-      {type: 'file', name: "Shakira - Waka Waka.mp3"},
-      {type: 'folder', name: "Marek Grechuta"},
-      {type: 'file', name: "The Weeknd - Blinding Lights.mp3"},
-      {type: 'file', name: "Adele - Someone Like You.mp3"},
-      {type: 'file', name: "Ed Sheeran - Shape of You.mp3"},
-      {type: 'file', name: "Taylor Swift - Love Story.mp3"},
-      {type: 'file', name: "Beyoncé - Halo.mp3"},
-      {type: 'file', name: "Rihanna - Work.mp3"},
-      {type: 'file', name: "Bruno Mars - Uptown Funk.mp3"},
-      {type: 'file', name: "Sia - Cheap Thrills.mp3"},
-      {type: 'file', name: "Justin Bieber - Sorry.mp3"},
-      {type: 'file', name: "Selena Gomez - Good for You.mp3"},
-      {type: 'file', name: "Katy Perry - Roar.mp3"},
-      {type: 'file', name: "Lady Gaga - Poker Face.mp3"},
-      {type: 'file', name: "Ariana Grande - Thank U, Next.mp3"},
-      {type: 'file', name: "Dua Lipa - Don't Start Now.mp3"},
-      {type: 'file', name: "Harry Styles - Adore You.mp3"},
-      {type: 'file', name: "Billie Eilish - Bad Guy.mp3"},
-    ],
-    'empty-alert': "This folder is empty!",
-    'types': [{type: 'folder', icon: 'F3D9', isLikeDir: true}, {type: 'file', icon: 'F389', isLikeDir: false}]
-  }
-};
-
-export const ExampleInUseWithPathElement: Story = 
-{
-  args: 
-  {
-    size: 'm',
-    multiple: false,
-    content: [{type: 'folder', name: "Kanye West"}, {type: 'file', name: "Shakira - Waka Waka.mp3"}, {type: 'folder', name: "Marek Grechuta"}],
-    'empty-alert': "This folder is empty!"
-  },
-  render: (_args) => {
-    const updateExplorer = (folderName: string) => 
+export const Base: Story =
     {
-        const explorer = document.querySelector('#explorer') as any
-        switch(folderName)
+        args:
+  {
+      size: 'm',
+      multiple: false,
+      content: [
+          { type: 'folder', name: 'Kanye West' },
+          { type: 'file', name: 'Shakira - Waka Waka.mp3' },
+          { type: 'folder', name: 'Marek Grechuta' },
+          { type: 'file', name: 'The Weeknd - Blinding Lights.mp3' },
+          { type: 'file', name: 'Adele - Someone Like You.mp3' },
+          { type: 'file', name: 'Ed Sheeran - Shape of You.mp3' },
+          { type: 'file', name: 'Taylor Swift - Love Story.mp3' },
+          { type: 'file', name: 'Beyoncé - Halo.mp3' },
+          { type: 'file', name: 'Rihanna - Work.mp3' },
+          { type: 'file', name: 'Bruno Mars - Uptown Funk.mp3' },
+          { type: 'file', name: 'Sia - Cheap Thrills.mp3' },
+          { type: 'file', name: 'Justin Bieber - Sorry.mp3' },
+          { type: 'file', name: 'Selena Gomez - Good for You.mp3' },
+          { type: 'file', name: 'Katy Perry - Roar.mp3' },
+          { type: 'file', name: 'Lady Gaga - Poker Face.mp3' },
+          { type: 'file', name: 'Ariana Grande - Thank U, Next.mp3' },
+          { type: 'file', name: "Dua Lipa - Don't Start Now.mp3" },
+          { type: 'file', name: 'Harry Styles - Adore You.mp3' },
+          { type: 'file', name: 'Billie Eilish - Bad Guy.mp3' }
+      ],
+      'empty-alert': 'This folder is empty!',
+      'types': [{ type: 'folder', icon: 'F3D9', isLikeDir: true }, { type: 'file', icon: 'F389', isLikeDir: false }]
+  }
+    };
+
+export const ExampleInUseWithPathElement: Story =
+    {
+        args:
+  {
+      size: 'm',
+      multiple: false,
+      content: [{ type: 'folder', name: 'Kanye West' }, { type: 'file', name: 'Shakira - Waka Waka.mp3' }, { type: 'folder', name: 'Marek Grechuta' }],
+      'empty-alert': 'This folder is empty!'
+  },
+        render: (_args) =>
         {
-            case 'Zenek Martyniuk':
-                explorer.content = [{type: 'file', name: 'Przez Twe oczy zielone.mp3'}, {type: 'file', name: 'Przekorny los.avi'}]
-                break;
-            case 'Music':
-                explorer.content = [{type: 'folder', name: 'Shakira'}, {type: 'folder', name: 'Zenek Martyniuk'}]
-                break;
-            case 'Shakira':
-                explorer.content = [{type: 'file', name: 'La La La (Brazil 2014).mp3'}, {type: 'file', name: 'Waka Waka.flac'}]
-                break;
-        }
-    }
-    return html`
+            const updateExplorer = (folderName: string) =>
+            {
+                const explorer = document.querySelector('#explorer') as any;
+                switch (folderName)
+                {
+                    case 'Zenek Martyniuk':
+                        explorer.content = [{ type: 'file', name: 'Przez Twe oczy zielone.mp3' }, { type: 'file', name: 'Przekorny los.avi' }];
+                        break;
+                    case 'Music':
+                        explorer.content = [{ type: 'folder', name: 'Shakira' }, { type: 'folder', name: 'Zenek Martyniuk' }];
+                        break;
+                    case 'Shakira':
+                        explorer.content = [{ type: 'file', name: 'La La La (Brazil 2014).mp3' }, { type: 'file', name: 'Waka Waka.flac' }];
+                        break;
+                }
+            };
+            return html`
     <div style="display: flex; gap: var(--onyks-spacing-md); flex-direction: column;">
-        <onyks-path id="path" @path-change=${(e:any) => 
+        <onyks-path id="path" @path-change=${(e:any) =>
         {
-            console.log(e.detail.path[e.detail.path.length - 1])
-            updateExplorer(e.detail.path[e.detail.path.length - 1])     
+            console.log(e.detail.path[e.detail.path.length - 1]);
+            updateExplorer(e.detail.path[e.detail.path.length - 1]);
         }} .content=${['Music']}></onyks-path>
         <onyks-file-explorer id="explorer" style="width: 100%"
-            .content=${[{type: 'folder', name: 'Shakira'}, {type: 'folder', name: 'Zenek Martyniuk'}]}
-            @enter-folder=${(e:any) => 
+            .content=${[{ type: 'folder', name: 'Shakira' }, { type: 'folder', name: 'Zenek Martyniuk' }]}
+            @enter-folder=${(e:any) =>
             {
-                const path = document.querySelector('#path') as any
+                const path = document.querySelector('#path') as any;
                 path.content = [...path.content, e.detail.folder.name];
-                updateExplorer(e.detail.folder.name)
+                updateExplorer(e.detail.folder.name);
             }}
         >
         </onyks-file-explorer>
     </div>
   `;
-  },
-    parameters:
+        },
+        parameters:
     {
         docs:
         {
             source:
             {
-                transform: (_originalCode: string, _storyContext: any) => 
+                transform: (_originalCode: string, _storyContext: any) =>
                 {
                     return `
 <script>
@@ -242,7 +243,7 @@ export const ExampleInUseWithPathElement: Story =
 </div>
 `;
                 }
-            },
+            }
         }
     }
-};
+    };

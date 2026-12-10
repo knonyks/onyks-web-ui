@@ -1,15 +1,15 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import { style_scrollbar, style_size } from './_styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-list-element')
-export class Onyks_List_Element extends LitElement 
+export class Onyks_List_Element extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: Boolean, reflect: true})
+    @property({ type: Boolean, reflect: true })
     marked = false;
 
     render()
@@ -44,18 +44,18 @@ export class Onyks_List_Element extends LitElement
     `, style_size];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-list': Onyks_List
     }
 }
 
 @customElement('onyks-list')
-export class Onyks_List extends LitElement 
+export class Onyks_List extends LitElement
 {
-    @property({type: Boolean, reflect: true})
+    @property({ type: Boolean, reflect: true })
     childrenSpacing = true;
 
     render()
@@ -106,9 +106,9 @@ export class Onyks_List extends LitElement
     `, style_scrollbar];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-list': Onyks_List,
         'onyks-list-element': Onyks_List_Element

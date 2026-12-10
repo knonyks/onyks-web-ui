@@ -1,42 +1,42 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Unstable or unverified/Window Bar & Buttons',
-    component: 'onyks-window-bar',
-    tags: ['autodocs'],
-    argTypes: 
+const meta: Meta =
     {
-        text: 
+        title: 'ONYKS WebUI/Unstable or unverified/Window Bar & Buttons',
+        component: 'onyks-window-bar',
+        tags: ['autodocs'],
+        argTypes:
+    {
+        text:
         {
             control: { type: 'text' },
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        size: 
+        size:
         {
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
-            table: 
+            table:
             {
                 category: 'parameters'
             }
-        },
+        }
     },
-    render: (_args) => html`
+        render: (_args) => html`
         <onyks-window-bar>
 
         </onyks-window-bar>`,
-    parameters:
+        parameters:
     {
         docs:
         {
             source:
             {
-                transform: (_originalCode: string, storyContext: any) => 
+                transform: (_originalCode: string, storyContext: any) =>
                 {
                     const { args } = storyContext;
                     return `
@@ -47,19 +47,19 @@ const meta: Meta =
                         </onyks-window-bar>
                     `;
                 }
-            },
+            }
         }
     }
-};
+    };
 
 export default meta;
 type Story = StoryObj;
 
-export const Base: Story = 
-{
-    args: 
+export const Base: Story =
+    {
+        args:
     {
         text: 'A title of the window!',
         size: 's'
     }
-};
+    };

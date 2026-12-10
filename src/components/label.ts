@@ -1,21 +1,21 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-label')
-export class Onyks_Label extends LitElement 
+export class Onyks_Label extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: String, reflect: true})
-    for = ""
+    @property({ type: String, reflect: true })
+    for = '';
 
-    render() 
+    render()
     {
         return html`
             <label for="${this.for}" class="${this.size}"><slot></slot></label>
-        `
+        `;
     }
 
     static styles = css`
@@ -48,12 +48,12 @@ export class Onyks_Label extends LitElement
         {
             font-family: var(--font);
         }
-    `
+    `;
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-label': Onyks_Label
     }

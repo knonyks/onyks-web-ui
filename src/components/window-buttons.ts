@@ -1,20 +1,20 @@
-import {LitElement, css, html} from 'lit'
-import {customElement} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-window-bar-button')
-export class OnyksWindowBarButton extends LitElement 
+export class OnyksWindowBarButton extends LitElement
 {
-    @property({type: String, reflect: true})
-    type = "close"
+    @property({ type: String, reflect: true })
+    type = 'close';
 
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'xl';
 
-    @property({type: Boolean, reflect: true})
-    disabled = false
+    @property({ type: Boolean, reflect: true })
+    disabled = false;
 
     render()
     {
@@ -47,16 +47,16 @@ export class OnyksWindowBarButton extends LitElement
 }
 
 @customElement('onyks-window-bar')
-export class OnyksWindowBar extends LitElement 
+export class OnyksWindowBar extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: Boolean, reflect: true})
-    radius = false
+    @property({ type: Boolean, reflect: true })
+    radius = false;
 
-    @property({type: Boolean, reflect: true})
-    border = false
+    @property({ type: Boolean, reflect: true })
+    border = false;
 
     render()
     {
@@ -79,11 +79,9 @@ export class OnyksWindowBar extends LitElement
     `, OnyksStyles.size(), OnyksStyles.radius()];
 }
 
-
-
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-window-button': OnyksWindowBarButton,
         'onyks-window-bar': OnyksWindowBar

@@ -1,66 +1,66 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import '../onyks-web-ui.css'
+import '../onyks-web-ui.css';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize, OnyksTextSize } from '../utils/types';
 
 @customElement('onyks-dialog')
-export class OnyksDialog extends LitElement 
+export class OnyksDialog extends LitElement
 {
-    @property({type: Boolean, reflect: true }) 
+    @property({ type: Boolean, reflect: true })
     open = false;
 
-    @property({type: String, reflect: true  }) 
+    @property({ type: String, reflect: true  })
     title = '';
 
-    @property({type: Boolean, reflect: true, attribute: 'corner-close' }) 
+    @property({ type: Boolean, reflect: true, attribute: 'corner-close' })
     cornerClose = false;
-    
-    @property({type: Boolean, reflect: true, attribute: 'bottom-buttons' }) 
+
+    @property({ type: Boolean, reflect: true, attribute: 'bottom-buttons' })
     bottomButtons = false;
-    
-    @property({type: Boolean, reflect: true }) 
+
+    @property({ type: Boolean, reflect: true })
     modal = false;
 
-    @property({type: String, reflect: true, attribute: 'scroll-target' }) 
+    @property({ type: String, reflect: true, attribute: 'scroll-target' })
     scrollTarget = 'body';
 
-    @property({type: Boolean, reflect: true, attribute: 'no-title' }) 
+    @property({ type: Boolean, reflect: true, attribute: 'no-title' })
     noTitle = false;
 
-    @property({type: String, reflect: true, attribute: 'size'})
+    @property({ type: String, reflect: true, attribute: 'size' })
     size: OnyksSize = 'xl';
 
-    @property({type: String, reflect: true, attribute: 'title-size'})
+    @property({ type: String, reflect: true, attribute: 'title-size' })
     titleSize: OnyksTextSize = 'xl';
 
     private _shakeTimeout: number | undefined;
 
-    connectedCallback() 
+    connectedCallback()
     {
         super.connectedCallback();
         this.addEventListener('transitionend', this._handleTransitionEnd);
     }
 
-    private _handleTransitionEnd = (e: TransitionEvent) => 
+    private _handleTransitionEnd = (e: TransitionEvent) =>
     {
-        if (e.target === this && e.propertyName === 'opacity' && !this.open) 
+        if (e.target === this && e.propertyName === 'opacity' && !this.open)
         {
             this.dispatchEvent(new CustomEvent('close-end', { bubbles: true, composed: true }));
         }
-    }
+    };
 
-    private _close() 
+    private _close()
     {
         this.dispatchEvent(new CustomEvent('dialog-close', { bubbles: true, composed: true }));
         this.open = false;
     }
 
-    private _handleBackdropClick(e: Event) 
+    private _handleBackdropClick(e: Event)
     {
         if (e.target !== e.currentTarget) return;
 
-        if (this.modal) 
+        if (this.modal)
         {
             const container = this.shadowRoot?.querySelector<HTMLElement>('.dialogContainer');
             if (!container) return;
@@ -71,7 +71,7 @@ export class OnyksDialog extends LitElement
             void container.offsetWidth;
             container.classList.add('shakeActive');
 
-            this._shakeTimeout = window.setTimeout(() => 
+            this._shakeTimeout = window.setTimeout(() =>
             {
                 container.classList.remove('shakeActive');
                 this._shakeTimeout = undefined;
@@ -204,61 +204,61 @@ export class OnyksDialog extends LitElement
         {
             min-width: 100px;
         }
-    `, OnyksStyles.size('.dialogTitle', 'title-size'), OnyksStyles.size('.dialogCloseBtn', 'title-size') , OnyksStyles.size('.dialogContent', 'size')];
+    `, OnyksStyles.size('.dialogTitle', 'title-size'), OnyksStyles.size('.dialogCloseBtn', 'title-size'), OnyksStyles.size('.dialogContent', 'size')];
 
-    updated(changedProperties: any) 
+    updated(changedProperties: any)
     {
         super.updated(changedProperties);
 
-        if (changedProperties.has('open')) 
+        if (changedProperties.has('open'))
         {
-            if (this.scrollTarget === 'none') 
+            if (this.scrollTarget === 'none')
             {
                 return;
             }
 
             const targetElement = document.querySelector(this.scrollTarget) as HTMLElement | null;
 
-            if (targetElement) 
+            if (targetElement)
             {
-                if (this.open) 
+                if (this.open)
                 {
                     targetElement.style.overflow = 'hidden';
-                } 
-                else 
+                }
+                else
                 {
                     targetElement.style.overflow = '';
                 }
-            } 
-            else 
+            }
+            else
             {
                 console.warn(`OnyksDialog: No element found for scroll-target selector "${this.scrollTarget}".`);
             }
         }
     }
 
-    disconnectedCallback() 
+    disconnectedCallback()
     {
         super.disconnectedCallback();
         this.removeEventListener('transitionend', this._handleTransitionEnd);
-        
-        if (this.open && this.scrollTarget !== 'none') 
+
+        if (this.open && this.scrollTarget !== 'none')
         {
             const targetElement = document.querySelector(this.scrollTarget) as HTMLElement | null;
-            if (targetElement) 
+            if (targetElement)
             {
                 targetElement.style.overflow = '';
             }
         }
     }
 
-    render() 
+    render()
     {
 
         return html`
             <div class="dialogBackdrop" @click="${this._handleBackdropClick}">
                 <div class="dialogContainer" part="container">
-                    ${this.noTitle ? '': html`<div class="dialogTitle" part="title">${this.title}</div>`}
+                    ${this.noTitle ? '' : html`<div class="dialogTitle" part="title">${this.title}</div>`}
 
                     ${this.cornerClose ? html`<div class="dialogCloseBtn" @click="${this._close}"></div>` : ''}
                     <div class="dialogContent onyks-scrollbar onyks-size" part="content">
@@ -275,9 +275,9 @@ export class OnyksDialog extends LitElement
     }
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-dialog': OnyksDialog
     }

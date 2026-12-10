@@ -4,25 +4,25 @@ import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize, OnyksTextSize } from '../utils/types';
 
 @customElement('onyks-card')
-export class OnyksCard extends LitElement 
+export class OnyksCard extends LitElement
 {
-    @property({ type: String }) 
-    title = "";
+    @property({ type: String })
+    title = '';
 
-    @property({ type: String, reflect: true }) 
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({ type: String, attribute: 'title-size', reflect: true }) 
+    @property({ type: String, attribute: 'title-size', reflect: true })
     titleSize: OnyksTextSize = 'm';
-        
+
     @property({ type: String, attribute: 'padding', reflect: true })
-    padding = 'm'
+    padding = 'm';
 
     @property({ type: String, attribute: 'gap', reflect: true })
-    gap = 'm'
+    gap = 'm';
 
     @property({ type: Boolean, reflect: true })
-    animated = false
+    animated = false;
 
     static styles = [css`
         :host 
@@ -58,7 +58,7 @@ export class OnyksCard extends LitElement
         }
     `, OnyksStyles.size('.content'), OnyksStyles.gap(), OnyksStyles.padding()];
 
-    render() 
+    render()
     {
         return html`
             ${this.title ? html`<onyks-header underline color="accent" class="title" size=${this.titleSize}>${this.title}</onyks-header>` : ''}
@@ -66,9 +66,9 @@ export class OnyksCard extends LitElement
     }
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-card': OnyksCard
     }

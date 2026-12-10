@@ -1,13 +1,13 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Unstable or unverified/Loader',
-    component: 'onyks-loader',
-    tags: ['autodocs'],
-    
-    render: (_args) => html`
+const meta: Meta =
+    {
+        title: 'ONYKS WebUI/Unstable or unverified/Loader',
+        component: 'onyks-loader',
+        tags: ['autodocs'],
+
+        render: (_args) => html`
     <script>
         let loader = document.querySelector("#loader")
         loader.isLoading = true
@@ -27,50 +27,50 @@ const meta: Meta =
         </onyks-container>
     </onyks-container>`,
 
-    argTypes: 
+        argTypes:
     {
-      type: 
+        type:
       {
-        control: 
-        { 
-          type: 'select' 
+          control:
+        {
+            type: 'select'
         },
-        options: ['info', 'warning', 'error', 'success'],
-        table: 
+          options: ['info', 'warning', 'error', 'success'],
+          table:
         {
-          category: 'parameters'
+            category: 'parameters'
         }
       },
-      size: 
+        size:
       {
-        control: 
-        { 
-          type: 'select' 
+          control:
+        {
+            type: 'select'
         },
-        options: ['s', 'm', 'l', 'xl'],
-        table: 
+          options: ['s', 'm', 'l', 'xl'],
+          table:
         {
-          category: 'parameters'
+            category: 'parameters'
         }
       },
-      text: 
+        text:
       {
-        control: { type: 'text' },
-        table: 
+          control: { type: 'text' },
+          table:
         {
-          category: 'slot'
+            category: 'slot'
         }
-      },
+      }
     },
-    parameters:
+        parameters:
     {
-      docs: 
+        docs:
       {
-        source: 
+          source:
         {
-          transform: (_originalCode: string, _storyContext: any) => 
-          {
-            return `    <script>
+            transform: (_originalCode: string, _storyContext: any) =>
+            {
+                return `    <script>
         let loader = document.querySelector("#loader")
         loader.isLoading = true
         setTimeout(() => 
@@ -88,20 +88,20 @@ const meta: Meta =
             <onyks-card title="Example 2" cols="1"></onyks-card>
         </onyks-container>
     </onyks-container>`;
-          }
-        },
+            }
+        }
       }
-    },
-};
+    }
+    };
 
 export default meta;
 type Story = StoryObj;
 
 export const Info: Story = {
-  args: {
-    type: 'info',
-    size: 'm',
-    text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam \
-    hendrerit a orci sit amet molestie. Suspendisse mollis ullamcorper mauris."
-  }
+    args: {
+        type: 'info',
+        size: 'm',
+        text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam \
+    hendrerit a orci sit amet molestie. Suspendisse mollis ullamcorper mauris.'
+    }
 };

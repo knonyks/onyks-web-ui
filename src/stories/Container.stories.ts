@@ -1,13 +1,13 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Container',
-    component: 'onyks-container',
-    tags: ['autodocs'],
-    
-    render: (args) => html`
+const meta: Meta =
+    {
+        title: 'ONYKS WebUI/Container',
+        component: 'onyks-container',
+        tags: ['autodocs'],
+
+        render: (args) => html`
 
 
 
@@ -29,43 +29,43 @@ const meta: Meta =
     </onyks-container>
     `,
 
-    argTypes: 
+        argTypes:
     {
-        gap: 
+        gap:
         {
             description: 'Defines the spacing between items inside the container.',
             control:
-            { 
-                type: 'select' 
+            {
+                type: 'select'
             },
             options: ['s', 'm', 'l', 'xl'],
-            table: 
+            table:
             {
                 category: 'properties'
             }
         },
-        padding: 
+        padding:
         {
             description: 'Sets the internal spacing around the container content.',
             control:
-            { 
-                type: 'select' 
+            {
+                type: 'select'
             },
             options: ['s', 'm', 'l', 'xl'],
-            table: 
+            table:
             {
                 category: 'properties'
             }
         },
-        type: 
+        type:
         {
             description: 'Defines the layout mode of the container.',
             control:
-            { 
-                type: 'select' 
+            {
+                type: 'select'
             },
             options: ['grid', 'stack', 'group'],
-            table: 
+            table:
             {
                 category: 'properties'
             }
@@ -74,8 +74,8 @@ const meta: Meta =
         {
             description: 'Sets the number of columns in the container grid.',
             control:
-            { 
-                type: 'number' 
+            {
+                type: 'number'
             },
             table:
             {
@@ -108,7 +108,7 @@ const meta: Meta =
                 category: 'properties'
             }
         },
-        'mobile-breakpoint': 
+        'mobile-breakpoint':
         {
             control: { type: 'number' },
             description: 'Screen width (in pixels), at which the grid switches to a single-column mode.',
@@ -117,7 +117,7 @@ const meta: Meta =
         subcols:
         {
             control:
-            { 
+            {
                 type: 'number'
             },
             table:
@@ -129,8 +129,8 @@ const meta: Meta =
         subrows:
         {
             control:
-            { 
-                type: 'number' 
+            {
+                type: 'number'
             },
             table:
             {
@@ -140,16 +140,16 @@ const meta: Meta =
 
         }
     },
-    parameters:
+        parameters:
     {
-      docs: 
+        docs:
       {
-        source: 
+          source:
         {
-          transform: (_originalCode: string, storyContext: any) => 
-          {
-            const { args } = storyContext;
-            return `
+            transform: (_originalCode: string, storyContext: any) =>
+            {
+                const { args } = storyContext;
+                return `
                 <onyks-container gap="${args.gap}" padding="${args.padding}" type="${args.type}"
                     cols="${args.cols}"
                     align="${args.align}"
@@ -163,40 +163,40 @@ const meta: Meta =
                     <onyks-button background="blue">Fifth</onyks-button>
                     <onyks-button background="green">Sixth</onyks-button>
                 </onyks-container>
-            `
-          }
+            `;
+            }
         }
-        }
+      }
     }
-};
+    };
 
 export default meta;
 type Story = StoryObj;
 
 export const Base: Story = {
-  args: {
-    gap: 'm',
-    padding: 'm',
-    type: 'stack',
-    cols: 6,
-    align: 'start',
-    justify: 'start',
-    'mobile-breakpoint': 300,
-    subcols: 4,
-    subrows: 2
-  },
+    args: {
+        gap: 'm',
+        padding: 'm',
+        type: 'stack',
+        cols: 6,
+        align: 'start',
+        justify: 'start',
+        'mobile-breakpoint': 300,
+        subcols: 4,
+        subrows: 2
+    }
 };
 
 export const WithText: Story = {
-  args: {
-    gap: 'm',
-    padding: 'm',
-    type: 'stack',
-    cols: 0,
-    align: 'start',
-    justify: 'start'
-  },
-  render: (args) => html`
+    args: {
+        gap: 'm',
+        padding: 'm',
+        type: 'stack',
+        cols: 0,
+        align: 'start',
+        justify: 'start'
+    },
+    render: (args) => html`
       <div style="background-color: var(--onyks-surface);">
   <onyks-container
       gap="${args.gap}"
@@ -220,14 +220,14 @@ export const WithText: Story = {
   `,
     parameters:
     {
-      docs: 
+        docs:
       {
-        source: 
+          source:
         {
-          transform: (_originalCode: string, storyContext: any) => 
-          {
-            const { args } = storyContext;
-            return `
+            transform: (_originalCode: string, storyContext: any) =>
+            {
+                const { args } = storyContext;
+                return `
   <onyks-container gap="${args.gap}" padding="${args.padding}" type="${args.type}" cols="${args.cols}" align="${args.align}" justify="${args.justify}">
     <onyks-text size="m">Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam \
     hendrerit a orci sit amet molestie. Suspendisse mollis ullamcorper mauris.</onyks-text>
@@ -238,20 +238,20 @@ export const WithText: Story = {
   </onyks-container>
             
             `;
-          }
-        },
+            }
+        }
       }
-    },
+    }
 };
 
 export const MoreComplicatedExample: Story = {
     args: {
-        gap: "s",
-        padding: "m",
-        type: "stack",
+        gap: 's',
+        padding: 'm',
+        type: 'stack',
         cols: 0,
-        align: "start",
-        justify: "start",
+        align: 'start',
+        justify: 'start',
         'mobile-breakpoint': 300
     },
     render: (_args) => html`
@@ -295,5 +295,5 @@ export const MoreComplicatedExample: Story = {
                 </onyks-card>
             </onyks-container>
         </div>    
-  `,
+  `
 };

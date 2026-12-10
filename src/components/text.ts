@@ -1,5 +1,5 @@
-import {LitElement, css, html} from 'lit'
-import {customElement} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksTextSize } from '../utils/types';
@@ -7,12 +7,12 @@ import type { OnyksTextSize } from '../utils/types';
 @customElement('onyks-text')
 export class OnyksText extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksTextSize = 'm';
 
-    @property({type: String, reflect: true})
-    color = "none";
-    
+    @property({ type: String, reflect: true })
+    color = 'none';
+
     render()
     {
         return html`<slot></slot>`;
@@ -27,9 +27,9 @@ export class OnyksText extends LitElement
     `, OnyksStyles.size(), OnyksStyles.color()];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-text': OnyksText
     }

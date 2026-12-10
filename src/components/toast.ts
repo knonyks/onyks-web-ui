@@ -1,28 +1,28 @@
-import {LitElement, css, html} from 'lit'
-import type {TemplateResult} from 'lit'
-import {customElement, property, state} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import type { TemplateResult } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import { repeat } from 'lit/directives/repeat.js';
 
 export type OnyksToastType = 'info' | 'success' | 'error' | 'warning';
 
-export interface OnyksToastDetail 
+export interface OnyksToastDetail
 {
     message: string | TemplateResult;
     type?: OnyksToastType;
     duration?: number;
 }
 
-declare global 
+declare global
 {
-    interface WindowEventMap 
+    interface WindowEventMap
     {
         'show-toast': CustomEvent<OnyksToastDetail>;
     }
 }
 
 @customElement('onyks-toast')
-export class OnyksToast extends LitElement 
+export class OnyksToast extends LitElement
 {
     @property({ attribute: false }) message = '';
     @property({ type: String, reflect: true }) type = 'info';
@@ -30,7 +30,7 @@ export class OnyksToast extends LitElement
     @property({ type: Boolean, reflect: true }) closing = false;
 
     private _timer: ReturnType<typeof setTimeout> | undefined;
-    
+
     static styles = css`
         :host 
         {
@@ -57,61 +57,60 @@ export class OnyksToast extends LitElement
         }
   `;
 
-    connectedCallback() 
+    connectedCallback()
     {
         super.connectedCallback();
         this._startTimer();
     }
 
-    disconnectedCallback() 
+    disconnectedCallback()
     {
         super.disconnectedCallback();
         this._clearTimer();
     }
 
-    _startTimer() 
+    _startTimer()
     {
-        if (this.duration > 0) 
+        if (this.duration > 0)
         {
             this._timer = setTimeout(() => this._close(), this.duration);
         }
     }
 
-    _clearTimer() 
+    _clearTimer()
     {
         clearTimeout(this._timer);
     }
 
-    _close() 
+    _close()
     {
         if (this.closing) return;
         this._clearTimer();
         this.closing = true;
 
-        this.addEventListener('animationend', (e) => 
+        this.addEventListener('animationend', (e) =>
         {
             if (e.target !== this) return;
             this.dispatchEvent(
-            new CustomEvent('toast-remove', 
-                {
-                    bubbles: true,
-                    composed: true,
-                    detail: { id: this.id },
-                })
+                new CustomEvent('toast-remove',
+                    {
+                        bubbles: true,
+                        composed: true,
+                        detail: { id: this.id }
+                    })
             );
         }, { once: true });
     }
 
-  render() 
-  {
-    return html`
+    render()
+    {
+        return html`
     <onyks-alert role="status" type="${this.type}" closable @close="${this._close}">
         ${this.message}
     </onyks-alert>
     `;
-  }
+    }
 }
-
 
 @customElement('onyks-toast-container')
 export class OnyksToastContainer extends LitElement
@@ -119,26 +118,26 @@ export class OnyksToastContainer extends LitElement
     @property({ type: String, reflect: true }) gap = 'm';
     @state() toasts: Array<{ id: number; message: string | TemplateResult; type: OnyksToastType; duration: number }> = [];
 
-    static show(message: string | TemplateResult, type: OnyksToastType = 'info', duration = 4000): void 
+    static show(message: string | TemplateResult, type: OnyksToastType = 'info', duration = 4000): void
     {
-        window.dispatchEvent(new CustomEvent<OnyksToastDetail>('show-toast', 
+        window.dispatchEvent(new CustomEvent<OnyksToastDetail>('show-toast',
             {
-                detail: { message, type, duration },
+                detail: { message, type, duration }
             })
         );
-    } 
+    }
 
-    static success(message: string | TemplateResult, duration = 4000): void 
+    static success(message: string | TemplateResult, duration = 4000): void
     {
         this.show(message, 'success', duration);
     }
 
-    static error(message: string | TemplateResult, duration = 4000): void 
+    static error(message: string | TemplateResult, duration = 4000): void
     {
         this.show(message, 'error', duration);
     }
 
-    static info(message: string | TemplateResult, duration = 4000): void 
+    static info(message: string | TemplateResult, duration = 4000): void
     {
         this.show(message, 'info', duration);
     }
@@ -156,20 +155,20 @@ export class OnyksToastContainer extends LitElement
         }
   `, OnyksStyles.gap()];
 
-    connectedCallback() 
+    connectedCallback()
     {
         super.connectedCallback();
         this.setAttribute('aria-live', 'polite');
         window.addEventListener('show-toast', this._onShowToast);
     }
 
-    disconnectedCallback() 
+    disconnectedCallback()
     {
         super.disconnectedCallback();
         window.removeEventListener('show-toast', this._onShowToast);
     }
 
-    _onShowToast = (e: any) => 
+    _onShowToast = (e: any) =>
     {
         const { message, type, duration = 4000 } = e.detail;
         const id = Date.now() + Math.random();
@@ -200,20 +199,20 @@ export class OnyksToastContainer extends LitElement
             toast.animate(
                 [
                     { transform: `translateY(${offset}px)` },
-                    { transform: 'translateY(0)' },
+                    { transform: 'translateY(0)' }
                 ],
                 { duration: 300, easing: 'ease-out' }
             );
         }
     }
 
-    render() 
+    render()
     {
         return html`
         ${repeat(
-          this.toasts,
-          (t) => t.id,
-          (t) => html`
+            this.toasts,
+            (t) => t.id,
+            (t) => html`
                 <onyks-toast
                 .id="${t.id}"
                 .message="${t.message}"
@@ -226,9 +225,9 @@ export class OnyksToastContainer extends LitElement
     }
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-toast': OnyksToast,
         'onyks-toast-container': OnyksToastContainer

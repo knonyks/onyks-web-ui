@@ -4,7 +4,7 @@ import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-file-upload')
-export class OnyksFileUpload extends LitElement 
+export class OnyksFileUpload extends LitElement
 {
     @property({ type: String, reflect: true }) size: OnyksSize = 'm';
     @property({ type: String, reflect: true }) radius: 's' | 'm' | 'l' | 'xl' = 'm';
@@ -14,7 +14,6 @@ export class OnyksFileUpload extends LitElement
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: String }) accept = '';
     @property({ type: String }) message = 'Drag a file here or click to upload';
-    
 
     static styles = [css`
         :host 
@@ -85,14 +84,16 @@ export class OnyksFileUpload extends LitElement
 
     @state() private _isDragging = false;
     @state() private _displayText = '';
-    
+
     @query('input[type="file"]') private _inputElement!: HTMLInputElement;
-    
-    get files(): FileList | null {
+
+    get files(): FileList | null
+    {
         return this._inputElement ? this._inputElement.files : null;
     }
 
-    removeFile(file: File | number): boolean {
+    removeFile(file: File | number): boolean
+    {
         const files = this.files;
         if (!files) return false;
 
@@ -100,7 +101,8 @@ export class OnyksFileUpload extends LitElement
         if (index < 0 || index >= files.length) return false;
 
         const updatedFiles = new DataTransfer();
-        Array.from(files).forEach((currentFile, currentIndex) => {
+        Array.from(files).forEach((currentFile, currentIndex) =>
+        {
             if (currentIndex !== index) updatedFiles.items.add(currentFile);
         });
 
@@ -110,51 +112,63 @@ export class OnyksFileUpload extends LitElement
         return true;
     }
 
-    private _updateDisplayText(files: FileList | null) {
-        if (!files || files.length === 0) {
+    private _updateDisplayText(files: FileList | null)
+    {
+        if (!files || files.length === 0)
+        {
             this._displayText = '';
-        } else if (files.length === 1) {
+        }
+        else if (files.length === 1)
+        {
             this._displayText = files[0].name;
-        } else {
+        }
+        else
+        {
             this._displayText = `Wybrano plików: ${files.length}`;
         }
     }
 
-    private _dispatchChangeEvent() 
+    private _dispatchChangeEvent()
     {
         this.dispatchEvent(new CustomEvent('change', {
             detail: { files: this.files ? Array.from(this.files) : [] },
-            bubbles: true, 
+            bubbles: true,
             composed: true
         }));
     }
 
-    private _handleCancel() {
-        this.dispatchEvent(new Event('cancel', { 
-            bubbles: true, 
-            composed: true 
+    private _handleCancel()
+    {
+        this.dispatchEvent(new Event('cancel', {
+            bubbles: true,
+            composed: true
         }));
     }
 
-    private _handleDragOver(e: DragEvent) {
+    private _handleDragOver(e: DragEvent)
+    {
         e.preventDefault();
-        if (this.disabled) return; 
+        if (this.disabled) return;
         this._isDragging = true;
     }
 
-    private _handleDragLeave(e: DragEvent) {
+    private _handleDragLeave(e: DragEvent)
+    {
         e.preventDefault();
         if (this.disabled) return;
         this._isDragging = false;
     }
 
-    private _handleDrop(e: DragEvent) {
+    private _handleDrop(e: DragEvent)
+    {
         e.preventDefault();
-        if (this.disabled) return; 
+        if (this.disabled) return;
         this._isDragging = false;
-        
-        if (e.dataTransfer && e.dataTransfer.files.length > 0) {
-            if (this._inputElement) {
+
+        if (e.dataTransfer && e.dataTransfer.files.length > 0)
+        {
+            if (this._inputElement)
+            {
                 this._inputElement.files = e.dataTransfer.files;
                 this._updateDisplayText(this._inputElement.files);
                 this._dispatchChangeEvent();
@@ -162,21 +176,25 @@ export class OnyksFileUpload extends LitElement
         }
     }
 
-    private _handleChange(e: Event) {
+    private _handleChange(e: Event)
+    {
         const input = e.target as HTMLInputElement;
         this._updateDisplayText(input.files);
         this._dispatchChangeEvent();
     }
 
-    reset () {
-        if (this._inputElement) {
+    reset ()
+    {
+        if (this._inputElement)
+        {
             this._inputElement.value = '';
             this._updateDisplayText(null);
             this._dispatchChangeEvent();
         }
     }
 
-    render() {
+    render()
+    {
         return html`
             <label 
                 class="drop-zone ${this._isDragging ? 'dragover' : ''} ${this.disabled ? 'disabled' : ''}"

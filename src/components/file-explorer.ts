@@ -4,41 +4,41 @@ import { OnyksStyles } from '../utils/styles';
 import { onyksIconChar, onyksIconStyle } from '../utils/icons';
 import type { OnyksSize } from '../utils/types';
 
-export interface OnyksItem 
+export interface OnyksItem
 {
-  type: string;
-  name: string;
+    type: string;
+    name: string;
 }
 
 export interface OnyksItemType
 {
-  type: string;
-  icon: string;
-  isLikeDir: boolean;
+    type: string;
+    icon: string;
+    isLikeDir: boolean;
 }
 
 @customElement('onyks-file-explorer')
-export class OnyksFileExplorer extends LitElement 
+export class OnyksFileExplorer extends LitElement
 {
-  @property({ type: String, reflect: true }) 
-  size: OnyksSize = 'm';
+    @property({ type: String, reflect: true })
+    size: OnyksSize = 'm';
 
-  @property({ type: Boolean, reflect: true })
-  multiple = false;
+    @property({ type: Boolean, reflect: true })
+    multiple = false;
 
-  @property({ type: Array })
-  content: OnyksItem[] = [];
+    @property({ type: Array })
+    content: OnyksItem[] = [];
 
-  @property({ type: String, reflect: true, attribute: 'empty-alert' })
-  emptyAlert = "The folder is empty";
+    @property({ type: String, reflect: true, attribute: 'empty-alert' })
+    emptyAlert = 'The folder is empty';
 
-  @property({type: Array, reflect: true, attribute: 'types'})
-  types: OnyksItemType[] = [{type: 'folder', icon: 'F3D9', isLikeDir: true}, {type: 'file', icon: 'F392', isLikeDir: false}];
+    @property({ type: Array, reflect: true, attribute: 'types' })
+    types: OnyksItemType[] = [{ type: 'folder', icon: 'F3D9', isLikeDir: true }, { type: 'file', icon: 'F392', isLikeDir: false }];
 
-  @state()
-  private _selectedItems: Set<string> = new Set();
+    @state()
+    private _selectedItems: Set<string> = new Set();
 
-  static styles = [css`
+    static styles = [css`
     :host  
     {
       display: block;
@@ -110,80 +110,80 @@ export class OnyksFileExplorer extends LitElement
     {
       line-height: 1.2; 
     }
-  `, onyksIconStyle, OnyksStyles.size('.alert'), OnyksStyles.scroll('.explorer') ,OnyksStyles.size('.item')];
-  
-  getSelectedItems(): OnyksItem[] 
-  {
-    return this.content.filter((item) => this._selectedItems.has(item.name));
-  }
+  `, onyksIconStyle, OnyksStyles.size('.alert'), OnyksStyles.scroll('.explorer'), OnyksStyles.size('.item')];
 
-  private handleItemClick(item: OnyksItem): void 
-  {
-    const newSelected = new Set(this._selectedItems);
-
-    if (this.multiple) 
+    getSelectedItems(): OnyksItem[]
     {
-      if (newSelected.has(item.name)) 
-      {
-        newSelected.delete(item.name);
-      } 
-      else 
-      {
-        newSelected.add(item.name);
-      }
-    } 
-    else 
-    {
-      newSelected.clear();
-      newSelected.add(item.name);
+        return this.content.filter((item) => this._selectedItems.has(item.name));
     }
 
-    this._selectedItems = newSelected;
-    this.dispatchEvent(
-      new CustomEvent<{ items: OnyksItem[] }>('select', 
-      {
-        detail: { items: this.content.filter(item => this._selectedItems.has(item.name)) },
-        bubbles: true,
-        composed: true,
-      })
-    );
-  }
-
-  private handleItemDblClick(item: OnyksItem): void 
-  {
-    if (this.types.filter((obj) => obj.isLikeDir).find((obj) => obj.type == item.type)) 
+    private handleItemClick(item: OnyksItem): void
     {
-      this.triggerEnterFolder(item);
-    }
-  }
+        const newSelected = new Set(this._selectedItems);
 
-  private triggerEnterFolder(folder: OnyksItem): void 
-  {
-    this._selectedItems = new Set();
-    
-    this.dispatchEvent(
-      new CustomEvent<{ folder: OnyksItem }>('enter-folder', 
-      {
-        detail: {folder},
-        bubbles: true,
-        composed: true,
-      })
-    );
-  }
+        if (this.multiple)
+        {
+            if (newSelected.has(item.name))
+            {
+                newSelected.delete(item.name);
+            }
+            else
+            {
+                newSelected.add(item.name);
+            }
+        }
+        else
+        {
+            newSelected.clear();
+            newSelected.add(item.name);
+        }
 
-  protected render(): TemplateResult 
-  {
-    if (!this.content || this.content.length === 0) 
-    {
-      return html`<div class="alert" style="padding: var(--onyks-spacing-md); color: var(--onyks-on-surface-1);">${this.emptyAlert}</div>`;
+        this._selectedItems = newSelected;
+        this.dispatchEvent(
+            new CustomEvent<{ items: OnyksItem[] }>('select',
+                {
+                    detail: { items: this.content.filter(item => this._selectedItems.has(item.name)) },
+                    bubbles: true,
+                    composed: true
+                })
+        );
     }
 
-    const icons = new Map(this.types.map((t) => [t.type, onyksIconChar(t.icon)]));
+    private handleItemDblClick(item: OnyksItem): void
+    {
+        if (this.types.filter((obj) => obj.isLikeDir).find((obj) => obj.type == item.type))
+        {
+            this.triggerEnterFolder(item);
+        }
+    }
 
-    return html`
+    private triggerEnterFolder(folder: OnyksItem): void
+    {
+        this._selectedItems = new Set();
+
+        this.dispatchEvent(
+            new CustomEvent<{ folder: OnyksItem }>('enter-folder',
+                {
+                    detail: { folder },
+                    bubbles: true,
+                    composed: true
+                })
+        );
+    }
+
+    protected render(): TemplateResult
+    {
+        if (!this.content || this.content.length === 0)
+        {
+            return html`<div class="alert" style="padding: var(--onyks-spacing-md); color: var(--onyks-on-surface-1);">${this.emptyAlert}</div>`;
+        }
+
+        const icons = new Map(this.types.map((t) => [t.type, onyksIconChar(t.icon)]));
+
+        return html`
       <div class="explorer">
         ${this.content.map(
-          (item) => html`
+            (item) => html`
             <div
               class="item ${this._selectedItems.has(item.name) ? 'selected' : ''}"
               @click=${() => this.handleItemClick(item)}
@@ -196,13 +196,13 @@ export class OnyksFileExplorer extends LitElement
         )}
       </div>
     `;
-  }
+    }
 }
 
-declare global 
+declare global
 {
-  interface HTMLElementTagNameMap 
-  {
-    'onyks-file-explorer': OnyksFileExplorer
-  }
+    interface HTMLElementTagNameMap
+    {
+        'onyks-file-explorer': OnyksFileExplorer
+    }
 }

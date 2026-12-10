@@ -34,7 +34,7 @@ const meta: Meta = {
             description: 'Returns a list of selected options',
             table: {
                 category: 'functions',
-                type: { summary: 'string[]' },
+                type: { summary: 'string[]' }
             }
         },
         change: {
@@ -75,12 +75,13 @@ const meta: Meta = {
             <onyks-select-option value="oil">Oil</onyks-select-option>
             <onyks-select-option value="vinegar">Vinegar</onyks-select-option>
         </onyks-select>
-        <onyks-button @click=${() => {console.log((document.querySelector("#select") as any)?.getSelectedItems())}} style="margin-top: var(--onyks-spacing-md)">Get Selected Items!</onyks-button>
+        <onyks-button @click=${() => {console.log((document.querySelector('#select') as any)?.getSelectedItems());}} style="margin-top: var(--onyks-spacing-md)">Get Selected Items!</onyks-button>
     `,
     parameters: {
         docs: {
             source: {
-                transform: (_originalCode: string, storyContext: any) => {
+                transform: (_originalCode: string, storyContext: any) =>
+                {
                     const { args } = storyContext;
                     return `
                         <script>
@@ -120,7 +121,7 @@ const meta: Meta = {
                         </onyks-select>
                         `;
                 }
-            },
+            }
         }
     }
 };
@@ -133,7 +134,7 @@ export const Base: Story = {
         multiple: true,
         select: true,
         size: 'm',
-        value: "Value",
+        value: 'Value',
         scrollThreshold: 10
     }
 };

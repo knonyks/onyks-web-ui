@@ -2,70 +2,71 @@ import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { OnyksToastContainer } from '../components/toast';
 
+const meta: Meta =
+    {
+        title: 'ONYKS WebUI/Unstable or unverified/Toast',
+        component: 'onyks-toast',
+        tags: ['autodocs'],
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Unstable or unverified/Toast',
-    component: 'onyks-toast',
-    tags: ['autodocs'],
-    
-    render: (_args) => html`
+        render: (_args) => html`
         <onyks-toast-container style="height: 300px"></onyks-toast-container>
         
-        <onyks-button @click="${() => {
-          OnyksToastContainer.show('New toast message', 'warning', 0);
+        <onyks-button @click="${() =>
+        {
+            OnyksToastContainer.show('New toast message', 'warning', 0);
         }}">Add</onyks-button>
 
-        <onyks-button @click="${() => {
-          OnyksToastContainer.show(html`<onyks-loading-bar size="l" current-state="60" max="120" color="green" animated striped></onyks-loading-bar>`, 'warning', 0);
+        <onyks-button @click="${() =>
+        {
+            OnyksToastContainer.show(html`<onyks-loading-bar size="l" current-state="60" max="120" color="green" animated striped></onyks-loading-bar>`, 'warning', 0);
         }}">Add</onyks-button>
     `,
 
-    argTypes:   
+        argTypes:
     {
-      type: 
+        type:
       {
-        control: 
-        { 
-          type: 'select' 
+          control:
+        {
+            type: 'select'
         },
-        options: ['info', 'warning', 'error', 'success'],
-        table: 
+          options: ['info', 'warning', 'error', 'success'],
+          table:
         {
-          category: 'parameters'
+            category: 'parameters'
         }
       },
-      size: 
+        size:
       {
-        control: 
-        { 
-          type: 'select' 
+          control:
+        {
+            type: 'select'
         },
-        options: ['s', 'm', 'l', 'xl'],
-        table: 
+          options: ['s', 'm', 'l', 'xl'],
+          table:
         {
-          category: 'parameters'
+            category: 'parameters'
         }
       },
-      text: 
+        text:
       {
-        control: { type: 'text' },
-        table: 
+          control: { type: 'text' },
+          table:
         {
-          category: 'slot'
+            category: 'slot'
         }
-      },
+      }
     },
-    parameters:
+        parameters:
     {
-      docs: 
+        docs:
       {
-        source: 
+          source:
         {
-          transform: (_originalCode: string, _storyContext: any) => 
-          {
+            transform: (_originalCode: string, _storyContext: any) =>
+            {
             // const { _args } = storyContext;
-            return `        <onyks-container type="stack" gap="m">
+                return `        <onyks-container type="stack" gap="m">
             <onyks-toast-container id="toast-container">
                 <onyks-toast corner-close>Without set duration time</onyks-toast>
                 <onyks-toast duration="3000">With 3 seconds duration time</onyks-toast>
@@ -83,67 +84,68 @@ const meta: Meta =
             <onyks-container type="group" gap="m">
                 <onyks-button background="blue" @click="${() =>
                 {
-                    let container: any = document.querySelector("#toast-container")
-                    console.log('ss')
-                    let alert = document.createElement('onyks-toast')
-                    alert.type = 'error'
+                    const container: any = document.querySelector('#toast-container');
+                    console.log('ss');
+                    const alert = document.createElement('onyks-toast');
+                    alert.type = 'error';
                     alert.innerHTML = 'There is an error!';
-                    container.appendChild(alert)
+                    container.appendChild(alert);
                 }}">Example 1</onyks-button>
                 <onyks-button background="yellow" @click="${() =>
                 {
-                    let container: any = document.querySelector("#toast-container")
-                    let toast = document.createElement('onyks-toast')
-                    toast.type = 'warning'
+                    const container: any = document.querySelector('#toast-container');
+                    const toast = document.createElement('onyks-toast');
+                    toast.type = 'warning';
 
-                    let content = document.createElement('onyks-container')
-                    content.gap = 'm'
-                    content.type = 'stack'
-                    content.style.width = '100%'
+                    const content = document.createElement('onyks-container');
+                    content.gap = 'm';
+                    content.type = 'stack';
+                    content.style.width = '100%';
 
-                    let text = document.createElement('onyks-text')
-                    text.innerHTML = 'Downloading...'
+                    const text = document.createElement('onyks-text');
+                    text.innerHTML = 'Downloading...';
 
-                    let loading: any = document.createElement('onyks-loading-bar')
-                    loading.size = 'l'
-                    loading.maxValue = 100
-                    loading.striped = true
-                    loading.animated = true
-                    loading.background = 'yellow'
-                    
-                    let x = setInterval(() => 
+                    const loading: any = document.createElement('onyks-loading-bar');
+                    loading.size = 'l';
+                    loading.maxValue = 100;
+                    loading.striped = true;
+                    loading.animated = true;
+                    loading.background = 'yellow';
+
+                    const x = setInterval(() =>
                     {
-                      loading.currentState += 20
-                      if(loading.currentState == 100)
-                      {
-                        clearInterval(x)
-                        setTimeout(() => {
-                          toast.remove()
-                        }, 300)
-                      }
-                    }, 1000)
-                    
-                    content.appendChild(text)
-                    content.appendChild(loading)
-                    toast.appendChild(content)
-                    container.appendChild(toast)
+                        loading.currentState += 20;
+                        if (loading.currentState == 100)
+                        {
+                            clearInterval(x);
+                            setTimeout(() =>
+                            {
+                                toast.remove();
+                            }, 300);
+                        }
+                    }, 1000);
+
+                    content.appendChild(text);
+                    content.appendChild(loading);
+                    toast.appendChild(content);
+                    container.appendChild(toast);
                 }}">Example 2</onyks-button>
             </onyks-container>
         </onyks-container>`;
-          }
-        },
+            }
+        }
       }
-    },
-};
+    }
+    };
 
 export default meta;
 type Story = StoryObj;
 
 export const Info: Story = {
-  args: {
-    type: 'info',
-    size: 'm',
-    text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam \
-    hendrerit a orci sit amet molestie. Suspendisse mollis ullamcorper mauris."
-  }
+    args: {
+        type: 'info',
+        size: 'm',
+        text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam \
+    hendrerit a orci sit amet molestie. Suspendisse mollis ullamcorper mauris.'
+    }
 };

@@ -3,49 +3,59 @@ import { customElement, property } from 'lit/decorators.js';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-textarea')
-export class Onyks_Textarea extends LitElement {
+export class Onyks_Textarea extends LitElement
+{
     static override shadowRootOptions = {
         ...LitElement.shadowRootOptions,
         delegatesFocus: true
     };
 
-    @property({ type: String, reflect: true }) placeholder = "Placeholder";
-    @property({ type: String, reflect: true }) label = "";
-    @property({ type: String, reflect: true }) value = "";
+    @property({ type: String, reflect: true }) placeholder = 'Placeholder';
+    @property({ type: String, reflect: true }) label = '';
+    @property({ type: String, reflect: true }) value = '';
     @property({ type: Number, reflect: true }) rows = 3;
     @property({ type: Number, reflect: true }) cols = 0;
-    
+
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean, reflect: true }) readonly = false;
     @property({ type: Boolean, reflect: true }) required = false;
     @property({ type: Boolean, reflect: true }) error = false;
     @property({ type: String, reflect: true }) size: OnyksSize = 's';
-    
+
     @property({ type: Number, reflect: true }) minlength?: number;
     @property({ type: Number, reflect: true }) maxlength?: number;
     @property({ type: String, reflect: true }) resize: 'none' | 'both' | 'horizontal' | 'vertical' = 'both';
 
-    private validate() {
-        if (this.required && this.value.trim() === '') {
+    private validate()
+    {
+        if (this.required && this.value.trim() === '')
+        {
             this.error = true;
-        } else if (this.minlength && this.value.length < this.minlength) {
+        }
+        else if (this.minlength && this.value.length < this.minlength)
+        {
             this.error = true;
-        } else {
+        }
+        else
+        {
             this.error = false;
         }
     }
 
-    private _handleInput(e: Event) {
+    private _handleInput(e: Event)
+    {
         const input = e.target as HTMLTextAreaElement;
         this.value = input.value;
         this.validate();
     }
 
-    private _handleBlur() {
+    private _handleBlur()
+    {
         this.validate();
     }
 
-    private renderErrorIcon() {
+    private renderErrorIcon()
+    {
         return html`
             <svg class="error-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 2L1 21H23L12 2ZM12 5.5L19.53 19H4.47L12 5.5ZM11 10V14H13V10H11ZM11 16V18H13V16H11Z" fill="currentColor"/>
@@ -53,7 +63,8 @@ export class Onyks_Textarea extends LitElement {
         `;
     }
 
-    render() {
+    render()
+    {
         return html`
             <div class="wrapper ${this.error ? 'is-error' : ''}" style="resize: ${this.resize};">
                 <textarea

@@ -15,57 +15,58 @@ const meta: Meta = {
             ?animated="${args.animated}">
             Some content
         </onyks-card>`,
-    argTypes: 
+    argTypes:
     {
         title:
         {
             description: 'The card title.',
             control: { type: 'text' },
-            table: {category: 'properties'}
+            table: { category: 'properties' }
         },
-        size: 
+        size:
         {
             description: 'The overall size of the card.',
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
             table: { category: 'properties' }
         },
-        'title-size': 
+        'title-size':
         {
             description: 'The size of the card title.',
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
             table: { category: 'properties' }
         },
-        padding: 
+        padding:
         {
             description: 'The amount of inner spacing around the card content.',
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
             table: { category: 'properties' }
         },
-        gap: 
+        gap:
         {
             description: 'The spacing between the card title and its content.',
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
             table: { category: 'properties' }
         },
-        animated: 
+        animated:
         {
             description: 'Whether to animate the card.',
             control: { type: 'boolean' },
             table: { category: 'properties' }
         }
     },
-    
+
     parameters: {
-      docs: {
-        source: {
-          transform: (_originalCode: string, storyContext: any) => {
-            const { args } = storyContext;
-            const animated = args.animated ? ' animated' : '';
-            return `
+        docs: {
+            source: {
+                transform: (_originalCode: string, storyContext: any) =>
+                {
+                    const { args } = storyContext;
+                    const animated = args.animated ? ' animated' : '';
+                    return `
                 <onyks-card
                     size="${args.size}"
                     title="${args.title}"
@@ -74,10 +75,10 @@ const meta: Meta = {
                     gap="${args.gap}"
                     ${animated}>Some content</onyks-card>
             `;
-          }
-        },
-      }
-    },
+                }
+            }
+        }
+    }
 };
 
 export default meta;

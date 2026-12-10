@@ -2,63 +2,63 @@ import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { fn } from 'storybook/test';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Path',
-    component: 'onyks-path',
-    tags: ['autodocs'],
-    render: (args) => html`
+const meta: Meta =
+    {
+        title: 'ONYKS WebUI/Path',
+        component: 'onyks-path',
+        tags: ['autodocs'],
+        render: (args) => html`
         <onyks-path .content=${args.content} size="${args.size}" ?disabled=${args.disabled}
             @path-change=${console.log}
         ></onyks-path>
     `,
-    argTypes: 
+        argTypes:
     {
         content:
         {
             description: 'An array of strings representing the path segments.',
-            table: 
+            table:
             {
                 category: 'property'
             }
         },
-        size: 
+        size:
         {
             description: 'The size of the path component.',
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
-            table: 
+            table:
             {
                 category: 'property'
             }
         },
-        disabled: 
+        disabled:
         {
             description: 'Disables interactions with the path component.',
             control: { type: 'boolean' },
-            table: 
+            table:
             {
                 category: 'property'
             }
         },
-        "path-change":
+        'path-change':
         {
             description: 'Emitted when the selected path changes. The event detail contains the updated path array.',
             action: 'path-change',
-            table: 
+            table:
             {
                 category: 'events',
-                type: { summary: '{ path: string[] }' },
+                type: { summary: '{ path: string[] }' }
             }
         }
     },
-    parameters:
+        parameters:
     {
         docs:
         {
-            source: 
+            source:
             {
-                transform: (_originalCode: string, storyContext: any) => 
+                transform: (_originalCode: string, storyContext: any) =>
                 {
                     const { args } = storyContext;
                     return `
@@ -71,23 +71,22 @@ const meta: Meta =
 
                     <onyks-path size="${args.size}"${args.disabled ? ' disabled' : ''}></onyks-path>`;
                 }
-            },
+            }
         }
-    },
-    
-};
+    }
+
+    };
 
 export default meta;
 type Story = StoryObj;
 
-
 export const Base: Story =
-{
-    args: 
+    {
+        args:
     {
         content: ['home', 'user', 'Music', 'Zenek Martyniuk'],
         size: 'm',
         disabled: false,
-        "path-change": fn(),
-    },
-}
+        'path-change': fn()
+    }
+    };

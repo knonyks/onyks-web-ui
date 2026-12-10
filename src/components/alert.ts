@@ -1,18 +1,18 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-alert')
-export class OnyksAlert extends LitElement 
+export class OnyksAlert extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     type = 'info';
 
-    @property({type: Boolean, reflect: true, attribute: 'closable' }) 
+    @property({ type: Boolean, reflect: true, attribute: 'closable' })
     closable = false;
 
     render()
@@ -22,10 +22,10 @@ export class OnyksAlert extends LitElement
         <span id="icon" part="icon"></span><span id="text" part="text">
             <slot></slot>
         </span>
-        ${this.closable?  html`<span id="close" @click="${this._close}"></span>`:html``}`;
+        ${this.closable ?  html`<span id="close" @click="${this._close}"></span>` : html``}`;
     }
 
-    private _close() 
+    private _close()
     {
         this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
     }
@@ -156,12 +156,12 @@ export class OnyksAlert extends LitElement
         {
             content: '\\F337';
         }
-    `, OnyksStyles.size('#text'), OnyksStyles.size('#close')]
+    `, OnyksStyles.size('#text'), OnyksStyles.size('#close')];
 }
 
 declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-alert': OnyksAlert
     }

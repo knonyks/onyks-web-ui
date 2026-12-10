@@ -4,31 +4,30 @@ import { OnyksStyles } from '../utils/styles';
 import { onyksIconChar, onyksIconStyle } from '../utils/icons';
 import type { OnyksSize } from '../utils/types';
 
-
 @customElement('onyks-button')
-export class OnyksButton extends LitElement 
+export class OnyksButton extends LitElement
 {
-    @property({ type: String, reflect: true }) 
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
-    
-    @property({ type: String, reflect: true }) 
+
+    @property({ type: String, reflect: true })
     background = 'accent';
-    
-    @property({ type: String, reflect: true }) 
+
+    @property({ type: String, reflect: true })
     type = 'button';
-    
-    @property({ type: String, reflect: true }) 
-    href = "";
-    
-    @property({ type: Boolean, reflect: true }) 
+
+    @property({ type: String, reflect: true })
+    href = '';
+
+    @property({ type: Boolean, reflect: true })
     disabled = false;
 
-    @property({ type: Boolean, reflect: true }) 
+    @property({ type: Boolean, reflect: true })
     animated = false;
-    
-    @property({type: String, reflect: true}) 
-    icon = ''
-    
+
+    @property({ type: String, reflect: true })
+    icon = '';
+
     private renderIcon()
     {
         const glyph = onyksIconChar(this.icon);
@@ -37,7 +36,7 @@ export class OnyksButton extends LitElement
 
     render()
     {
-        if(this.href)
+        if (this.href)
         {
             return html`
                 <a class="btn" href="${this.href}" aria-disabled="${this.disabled ? 'true' : 'false'}" tabindex="${this.disabled ? '-1' : '0'}">
@@ -114,12 +113,12 @@ export class OnyksButton extends LitElement
         }
     `, onyksIconStyle, OnyksStyles.size('.btn'), OnyksStyles.background(' .btn')];
 
-    constructor() 
+    constructor()
     {
         super();
-        this.addEventListener('click', (e: Event) => 
+        this.addEventListener('click', (e: Event) =>
         {
-            if (this.disabled) 
+            if (this.disabled)
             {
                 e.preventDefault();
                 e.stopImmediatePropagation();
@@ -128,9 +127,9 @@ export class OnyksButton extends LitElement
     }
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-button': OnyksButton
     }

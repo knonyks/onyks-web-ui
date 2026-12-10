@@ -2,18 +2,18 @@ import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js'; // Jeśli używasz TypeScript/Dekoratorów
 
 @customElement('onyks-loader')
-export class OnyksLoader extends LitElement 
+export class OnyksLoader extends LitElement
 {
-    @property({ type: Boolean, attribute: 'is-loading' }) 
+    @property({ type: Boolean, attribute: 'is-loading' })
     isLoading = false;
-    
-    @property({ type: Boolean, attribute: 'full-page' }) 
+
+    @property({ type: Boolean, attribute: 'full-page' })
     fullPage = false;
-    
-    @property({ type: Boolean, attribute: 'reset-scroll' }) 
+
+    @property({ type: Boolean, attribute: 'reset-scroll' })
     resetScroll = false;
-    
-    @property({ type: String, attribute: 'scroll-container' }) 
+
+    @property({ type: String, attribute: 'scroll-container' })
     scrollContainer = '';
 
     static styles = css`
@@ -79,58 +79,56 @@ export class OnyksLoader extends LitElement
         }
   `;
 
-
-    updated(changedProperties: any) 
+    updated(changedProperties: any)
     {
-        if (changedProperties.has('isLoading')) 
+        if (changedProperties.has('isLoading'))
         {
             const wasLoading = changedProperties.get('isLoading');
             const isNowLoading = this.isLoading;
 
-            if (this.fullPage) 
+            if (this.fullPage)
             {
                 document.body.style.overflow = isNowLoading ? 'hidden' : '';
             }
 
-            if (wasLoading && !isNowLoading && this.resetScroll) 
+            if (wasLoading && !isNowLoading && this.resetScroll)
             {
                 this.handleScrollReset();
             }
         }
     }
 
-
-    async handleScrollReset() 
+    async handleScrollReset()
     {
         await this.updateComplete;
-    
-        setTimeout(() => 
+
+        setTimeout(() =>
         {
-            if (this.scrollContainer) 
+            if (this.scrollContainer)
             {
                 const container = document.querySelector(this.scrollContainer);
-                if (container) 
+                if (container)
                 {
                     container.scrollTo({ top: 0, behavior: 'instant' });
                 }
-            } 
-            else 
+            }
+            else
             {
                 window.scrollTo({ top: 0, behavior: 'instant' });
             }
         }, 0);
     }
 
-    disconnectedCallback() 
+    disconnectedCallback()
     {
         super.disconnectedCallback();
-        if (this.fullPage) 
+        if (this.fullPage)
         {
             document.body.style.overflow = '';
         }
     }
 
-    render() 
+    render()
     {
         return html`
             <div class="loader-overlay ${this.fullPage ? 'is-full-page' : ''} ${this.isLoading ? 'is-loading' : ''}">
@@ -140,9 +138,9 @@ export class OnyksLoader extends LitElement
     }
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-loader': OnyksLoader
     }

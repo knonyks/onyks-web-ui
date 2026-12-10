@@ -241,7 +241,8 @@ export const Basic_JS: Story = {
             <div>
                 <button
                     style=${buttonStyle}
-                    @click=${() => {
+                    @click=${() =>
+                    {
                         const table = document.getElementById('basic-table') as any;
                         const selected = table.getSelectedRows();
                         console.log('Selected rows:', selected);
@@ -300,7 +301,8 @@ export const Hidden_Columns_JS: Story = {
             <div>
                 <button
                     style=${buttonStyle}
-                    @click=${(e: Event) => {
+                    @click=${(e: Event) =>
+                    {
                         const table = document.getElementById('hidden-table') as any;
                         const btn = e.currentTarget as HTMLButtonElement;
                         const hide = btn.dataset.hidden !== 'true';

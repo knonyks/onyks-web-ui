@@ -5,22 +5,22 @@ import { onyksStyleScrollbar, onyksStyleSize } from './_styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-nav')
-export class OnyksNav extends LitElement 
+export class OnyksNav extends LitElement
 {
-  @property({ type: String, reflect: true }) 
-  size: OnyksSize = 'm';
+    @property({ type: String, reflect: true })
+    size: OnyksSize = 'm';
 
-  @property({ type: Number, reflect: true, attribute: 'mobile-breakpoint' }) 
-  mobileBreakPoint = 900;
+    @property({ type: Number, reflect: true, attribute: 'mobile-breakpoint' })
+    mobileBreakPoint = 900;
 
-  @property({ type: Number, reflect: true, attribute: 'max-view-items' }) 
-  maxViewItems = 3;
+    @property({ type: Number, reflect: true, attribute: 'max-view-items' })
+    maxViewItems = 3;
 
-  @state() private isMobile = false;
-  @state() private isMenuOpen = false;
-  @state() private currentPage = 0;
+    @state() private isMobile = false;
+    @state() private isMenuOpen = false;
+    @state() private currentPage = 0;
 
-  static styles = [css`
+    static styles = [css`
     * 
     {
       box-sizing: border-box;
@@ -204,135 +204,135 @@ export class OnyksNav extends LitElement
     }
   `, onyksStyleSize, onyksStyleScrollbar];
 
-  constructor() 
-  {
-    super();
-    this._handleResize = this._handleResize.bind(this);
-    this._handleOptionClick = this._handleOptionClick.bind(this);
-  }
-
-  connectedCallback() 
-  {
-    super.connectedCallback();
-    this._checkMobile();
-    window.addEventListener('resize', this._handleResize);
-    this.addEventListener('click', this._handleOptionClick);
-  }
-
-  disconnectedCallback() 
-  {
-    window.removeEventListener('resize', this._handleResize);
-    this.removeEventListener('click', this._handleOptionClick);
-    super.disconnectedCallback();
-  }
-
-  protected updated(_changedProperties: PropertyValueMap<any>): void 
-  {
-    if (_changedProperties.has('mobileBreakPoint') || _changedProperties.has('maxViewItems') || _changedProperties.has('currentPage') || _changedProperties.has('isMobile')) 
+    constructor()
     {
-      this._updateVisibility();
-    }
-    this._updateVisibility();
-  }
-
-  private _handleResize() 
-  {
-    this._checkMobile();
-  }
-
-  private _checkMobile() 
-  {
-    const wasMobile = this.isMobile;
-    this.isMobile = window.innerWidth <= this.mobileBreakPoint;
-
-    if (this.isMobile) 
-    {
-      this.setAttribute('mobile-mode', '');
-    } 
-    else 
-    {
-      this.removeAttribute('mobile-mode');
+        super();
+        this._handleResize = this._handleResize.bind(this);
+        this._handleOptionClick = this._handleOptionClick.bind(this);
     }
 
-    if (wasMobile !== this.isMobile) 
+    connectedCallback()
     {
-      this.toggleMenu(false);
-      this.currentPage = 0;
-      this.requestUpdate(); 
+        super.connectedCallback();
+        this._checkMobile();
+        window.addEventListener('resize', this._handleResize);
+        this.addEventListener('click', this._handleOptionClick);
     }
-  }
 
-  private toggleMenu(forceState?: boolean) 
-  {
-    this.isMenuOpen = forceState !== undefined ? forceState : !this.isMenuOpen;
-  }
-
-  private get _slottedElements(): HTMLElement[] 
-  {
-    const slot = this.shadowRoot?.querySelector('slot[name="nav"]') as HTMLSlotElement;
-    if (!slot) return [];
-    return slot.assignedElements({ flatten: true }) as HTMLElement[];
-  }
-
-  private _handleSlotChange()
-  {
-    this._updateVisibility();
-    this.requestUpdate();
-  }
-
-  private _updateVisibility() 
-  {
-    const elements = this._slottedElements;
-    const limit = Number(this.maxViewItems);
-
-    elements.forEach((el, index) => 
+    disconnectedCallback()
     {
-      if (this.isMobile) 
-      {
-        el.style.display = 'flex';
-      } 
-      else 
-      {
-        const start = this.currentPage * limit;
-        const end = start + limit;
-        el.style.display = (index >= start && index < end) ? '' : 'none';
-      }
-    });
-  }
-
-  private _nextPage = (e: Event) => 
-  {
-    e.stopPropagation();
-    const elements = this._slottedElements;
-    const limit = Number(this.maxViewItems);
-    if (!elements.length) return;
-    const totalPages = Math.ceil(elements.length / limit);
-    this.currentPage = (this.currentPage + 1) % totalPages;
-  };
-
-  private _handleOptionClick(e: Event) 
-  {
-    const target = e.target as HTMLElement;
-    const slottedElements = this._slottedElements;
-    
-    const clickedItem = slottedElements.find(el => el === target || el.contains(target));
-    
-    if (clickedItem) 
-    {
-      slottedElements.forEach(el => el.removeAttribute('selected'));
-      clickedItem.setAttribute('selected', '');
-      if (this.isMobile) this.toggleMenu(false);
+        window.removeEventListener('resize', this._handleResize);
+        this.removeEventListener('click', this._handleOptionClick);
+        super.disconnectedCallback();
     }
-  }
 
-  render()
-  {
-    const elements = this._slottedElements;
-    const limit = Number(this.maxViewItems);
-    const showNextBtn = !this.isMobile && elements.length > limit;
+    protected updated(_changedProperties: PropertyValueMap<any>): void
+    {
+        if (_changedProperties.has('mobileBreakPoint') || _changedProperties.has('maxViewItems') || _changedProperties.has('currentPage') || _changedProperties.has('isMobile'))
+        {
+            this._updateVisibility();
+        }
+        this._updateVisibility();
+    }
 
-    return html`
-      <nav class="${this.isMenuOpen? 'menu-open':nothing}">
+    private _handleResize()
+    {
+        this._checkMobile();
+    }
+
+    private _checkMobile()
+    {
+        const wasMobile = this.isMobile;
+        this.isMobile = window.innerWidth <= this.mobileBreakPoint;
+
+        if (this.isMobile)
+        {
+            this.setAttribute('mobile-mode', '');
+        }
+        else
+        {
+            this.removeAttribute('mobile-mode');
+        }
+
+        if (wasMobile !== this.isMobile)
+        {
+            this.toggleMenu(false);
+            this.currentPage = 0;
+            this.requestUpdate();
+        }
+    }
+
+    private toggleMenu(forceState?: boolean)
+    {
+        this.isMenuOpen = forceState !== undefined ? forceState : !this.isMenuOpen;
+    }
+
+    private get _slottedElements(): HTMLElement[]
+    {
+        const slot = this.shadowRoot?.querySelector('slot[name="nav"]') as HTMLSlotElement;
+        if (!slot) return [];
+        return slot.assignedElements({ flatten: true }) as HTMLElement[];
+    }
+
+    private _handleSlotChange()
+    {
+        this._updateVisibility();
+        this.requestUpdate();
+    }
+
+    private _updateVisibility()
+    {
+        const elements = this._slottedElements;
+        const limit = Number(this.maxViewItems);
+
+        elements.forEach((el, index) =>
+        {
+            if (this.isMobile)
+            {
+                el.style.display = 'flex';
+            }
+            else
+            {
+                const start = this.currentPage * limit;
+                const end = start + limit;
+                el.style.display = (index >= start && index < end) ? '' : 'none';
+            }
+        });
+    }
+
+    private _nextPage = (e: Event) =>
+    {
+        e.stopPropagation();
+        const elements = this._slottedElements;
+        const limit = Number(this.maxViewItems);
+        if (!elements.length) return;
+        const totalPages = Math.ceil(elements.length / limit);
+        this.currentPage = (this.currentPage + 1) % totalPages;
+    };
+
+    private _handleOptionClick(e: Event)
+    {
+        const target = e.target as HTMLElement;
+        const slottedElements = this._slottedElements;
+
+        const clickedItem = slottedElements.find(el => el === target || el.contains(target));
+
+        if (clickedItem)
+        {
+            slottedElements.forEach(el => el.removeAttribute('selected'));
+            clickedItem.setAttribute('selected', '');
+            if (this.isMobile) this.toggleMenu(false);
+        }
+    }
+
+    render()
+    {
+        const elements = this._slottedElements;
+        const limit = Number(this.maxViewItems);
+        const showNextBtn = !this.isMobile && elements.length > limit;
+
+        return html`
+      <nav class="${this.isMenuOpen ? 'menu-open' : nothing}">
         <slot></slot>
         ${this.isMobile ? html`
           <div class="mobileWrapper onyks-size">
@@ -355,13 +355,13 @@ export class OnyksNav extends LitElement
         `}
       </nav>
     `;
-  }
+    }
 }
 
-declare global 
+declare global
 {
-  interface HTMLElementTagNameMap 
-  {
-    'onyks-nav': OnyksNav
-  }
+    interface HTMLElementTagNameMap
+    {
+        'onyks-nav': OnyksNav
+    }
 }

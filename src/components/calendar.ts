@@ -3,110 +3,129 @@ import { customElement, property, state } from 'lit/decorators.js';
 import type { OnyksSize } from '../utils/types';
 
 const months: string[] = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const weekdays: string[] = ['S','M','T','W','T','F','S']
+const weekdays: string[] = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const options: Intl.DateTimeFormatOptions = {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
-    timeZone: "UTC",
+    timeZone: 'UTC'
 };
 
 @customElement('onyks-calendar')
-export class Onyks_Calendar extends LitElement {
+export class Onyks_Calendar extends LitElement
+{
 
-    @property({ type: String, reflect: true }) value = "";
+    @property({ type: String, reflect: true }) value = '';
     @property({ type: String, reflect: true }) size: OnyksSize = 'l';
-    @property({ type: String, reflect: true }) min = "";
-    @property({ type: String, reflect: true }) max = "";
+    @property({ type: String, reflect: true }) min = '';
+    @property({ type: String, reflect: true }) max = '';
     @state() private _visibleMonth = 0;
     @state() private _visibleYear = 0;
 
-
-    private _splitDate(date: string): void {
-        const splitDate = date.split("-");
+    private _splitDate(date: string): void
+    {
+        const splitDate = date.split('-');
         this._visibleMonth = Number(splitDate[1]) - 1;
         this._visibleYear = Number(splitDate[0]);
-        if(Number.isNaN(this._visibleMonth) || Number.isNaN(this._visibleYear)) {
+        if (Number.isNaN(this._visibleMonth) || Number.isNaN(this._visibleYear))
+        {
             const date = new Date();
             this._visibleMonth = date.getMonth();
             this._visibleYear = date.getFullYear();
         }
     }
 
-    private _daysInMonth(year: number, month: number): number {
+    private _daysInMonth(year: number, month: number): number
+    {
         return new Date(year, month + 1, 0).getDate();
     }
 
-    private _firstWeekday(year: number, month: number): number {
+    private _firstWeekday(year: number, month: number): number
+    {
         return new Date(year, month, 1).getDay();
     }
 
-    protected willUpdate(changedProperties: any): void {
-        if(changedProperties.has('value'))
+    protected willUpdate(changedProperties: any): void
+    {
+        if (changedProperties.has('value'))
             this._splitDate(this.value);
     }
 
-    private _prevMonth() {
-        this._visibleMonth --
-        if(this._visibleMonth < 0) {
-            this._visibleMonth = 11;
-            this._visibleYear --
-        }
-    }
-
-    private _isPrevDisabled(): boolean {
-        return (this.min != "" && this._toDateString(this._visibleYear, this._visibleMonth, 1) <= this.min) ;
-    }
-
-    private _isNextDisabled(): boolean {
-        return (this.max != "" && this._toDateString(this._visibleYear, this._visibleMonth, this._daysInMonth(this._visibleYear, this._visibleMonth)) >= this.max);
-    }
-
-    private _nextMonth(){
-        this._visibleMonth ++
-        if(this._visibleMonth > 11) {
-            this._visibleMonth = 0;
-            this._visibleYear ++
-        }
-    }
-
-    private _toDateString(year: number, month: number, day: number): string{
-        return `${String(year)}-${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`
-    }
-
-    private _selectedDay(day: number): void {
-        this.value = this._toDateString(this._visibleYear, this._visibleMonth, day);
-        this.dispatchEvent(new CustomEvent('change', 
+    private _prevMonth()
+    {
+        this._visibleMonth --;
+        if (this._visibleMonth < 0)
         {
-            detail: {value: this.value},
-            bubbles: true,
-            composed: true
-        }));
+            this._visibleMonth = 11;
+            this._visibleYear --;
+        }
     }
 
-    private _isDisabled(data: string): boolean {
-        if(this.min && data < this.min) {
+    private _isPrevDisabled(): boolean
+    {
+        return (this.min != '' && this._toDateString(this._visibleYear, this._visibleMonth, 1) <= this.min) ;
+    }
+
+    private _isNextDisabled(): boolean
+    {
+        return (this.max != '' && this._toDateString(this._visibleYear, this._visibleMonth, this._daysInMonth(this._visibleYear, this._visibleMonth)) >= this.max);
+    }
+
+    private _nextMonth()
+    {
+        this._visibleMonth ++;
+        if (this._visibleMonth > 11)
+        {
+            this._visibleMonth = 0;
+            this._visibleYear ++;
+        }
+    }
+
+    private _toDateString(year: number, month: number, day: number): string
+    {
+        return `${String(year)}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    private _selectedDay(day: number): void
+    {
+        this.value = this._toDateString(this._visibleYear, this._visibleMonth, day);
+        this.dispatchEvent(new CustomEvent('change',
+            {
+                detail: { value: this.value },
+                bubbles: true,
+                composed: true
+            }));
+    }
+
+    private _isDisabled(data: string): boolean
+    {
+        if (this.min && data < this.min)
+        {
             return true;
         }
-        if(this.max && data > this.max) {
+        if (this.max && data > this.max)
+        {
             return true;
         }
         return false;
     }
 
-    render() {
+    render()
+    {
         const days = [];
-        let emptyDays = this._firstWeekday(this._visibleYear, this._visibleMonth);
-        let totalDays = this._daysInMonth(this._visibleYear, this._visibleMonth);
-        for(let i = 0; i < emptyDays; i++) {
+        const emptyDays = this._firstWeekday(this._visibleYear, this._visibleMonth);
+        const totalDays = this._daysInMonth(this._visibleYear, this._visibleMonth);
+        for (let i = 0; i < emptyDays; i++)
+        {
             days.push(0);
         }
-        for(let i = 0; i < totalDays; i++) {
+        for (let i = 0; i < totalDays; i++)
+        {
             days.push(i + 1);
         }
 
         return html`
-            <div class = "label">${this.value === "" ? `Select Date` : `${new Date(this.value).toLocaleDateString("en-US", options)}`}</div>
+            <div class = "label">${this.value === '' ? `Select Date` : `${new Date(this.value).toLocaleDateString('en-US', options)}`}</div>
             <div class = "header">
                 <span>${months[this._visibleMonth]} ${this._visibleYear}</span>
                 <div>
@@ -117,7 +136,7 @@ export class Onyks_Calendar extends LitElement {
             <div class = "grid">
                 ${weekdays.map(p => html`<div class = "weekday">${p}</div>`)}
                 ${days.map(p => html`
-                    ${p === 0 ? html`<div></div>` : html`<button class="btn ${this._toDateString(this._visibleYear,this._visibleMonth, p) === this.value ? 'active' : ''}" ?disabled=${this._isDisabled(this._toDateString(this._visibleYear, this._visibleMonth, p))} @click="${() => this._selectedDay(p)}">${p}</button>`}
+                    ${p === 0 ? html`<div></div>` : html`<button class="btn ${this._toDateString(this._visibleYear, this._visibleMonth, p) === this.value ? 'active' : ''}" ?disabled=${this._isDisabled(this._toDateString(this._visibleYear, this._visibleMonth, p))} @click="${() => this._selectedDay(p)}">${p}</button>`}
                 `)}
             </div>
         `;
@@ -231,12 +250,12 @@ export class Onyks_Calendar extends LitElement {
             --cal-font: var(--onyks-size-xl);
             --cal-width: 420px;
         }
-    `
+    `;
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-calendar': Onyks_Calendar
     }

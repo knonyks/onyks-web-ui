@@ -1,11 +1,11 @@
-import { css } from "lit"
-import { unsafeCSS } from "lit"
+import { css } from 'lit';
+import { unsafeCSS } from 'lit';
 
-export class OnyksStyles 
+export class OnyksStyles
 {
     static size = (selector: string = '', property: string = 'size') =>
     {
-        if(selector != '')
+        if (selector != '')
         {
             return css`
                 :host([${unsafeCSS(property)}="s"]) ${unsafeCSS(selector)}
@@ -36,7 +36,7 @@ export class OnyksStyles
                 { 
                     font-size: var(--onyks-size-4xl, 36px); 
                 }
-            `
+            `;
         }
         else
         {
@@ -69,9 +69,9 @@ export class OnyksStyles
                 { 
                     font-size: var(--onyks-size-4xl, 36px); 
                 }
-            `
+            `;
         }
-    }
+    };
 
     static scroll = (selector: string) =>
     {
@@ -100,8 +100,8 @@ export class OnyksStyles
                 border-radius: 3px;
             }
 
-        `
-    }
+        `;
+    };
 
     static gap = (selector: string = '', property: string = 'gap') =>
     {
@@ -122,8 +122,8 @@ export class OnyksStyles
             { 
                 gap: var(--onyks-spacing-xl, 16px); 
             }
-        `
-    }
+        `;
+    };
 
     static padding = (selector: string = '', property: string = 'padding') =>
     {
@@ -144,8 +144,8 @@ export class OnyksStyles
             { 
                 padding: var(--onyks-spacing-xl, 16px); 
             }
-        `
-    }
+        `;
+    };
 
     static radius = (selector: string = '', property: string = 'radius') =>
     {
@@ -166,10 +166,10 @@ export class OnyksStyles
             {
                 border-radius: var(--onyks-radius-xl);
             }
-        `
-    }
+        `;
+    };
 
-    static background = (selector: string = '', property: string = "background") =>
+    static background = (selector: string = '', property: string = 'background') =>
     {
         return css`
         :host([${unsafeCSS(property)}="red"])${unsafeCSS(selector)}
@@ -290,10 +290,10 @@ export class OnyksStyles
             color: var(--onyks-on-success);
             --background-shadow: hsl(from var(--onyks-success, #999) h s 30%);
         }
-        `
-    }
+        `;
+    };
 
-    static color = (selector: string = '', property: string = "color") =>
+    static color = (selector: string = '', property: string = 'color') =>
     {
         return css`
         :host([${unsafeCSS(property)}="red"]) ${unsafeCSS(selector)}
@@ -380,8 +380,8 @@ export class OnyksStyles
         {
             color: var(--onyks-success);
         }
-        `
-    }
+        `;
+    };
 }
 
 export class OnyksSchemas
@@ -404,14 +404,14 @@ export class OnyksSchemas
         'warning',
         'info',
         'success'
-    ] as const
+    ] as const;
 
     static size = [
         's',
         'm',
         'l',
         'xl'
-    ] as const
+    ] as const;
 
     static textSize = [
         's',
@@ -421,33 +421,33 @@ export class OnyksSchemas
         '2xl',
         '3xl',
         '4xl'
-    ] as const
+    ] as const;
 
-    static padding = 
-    [
-        's',
-        'm',
-        'l',
-        'xl'
-    ] as const
+    static padding =
+        [
+            's',
+            'm',
+            'l',
+            'xl'
+        ] as const;
 
-    static side = 
-    [
-        'none',
-        'left',
-        'right',
-        'top',
-        'bottom'
-    ] as const
+    static side =
+        [
+            'none',
+            'left',
+            'right',
+            'top',
+            'bottom'
+        ] as const;
 
-    static radius = 
-    [
-        'none',
-        's',
-        'm',
-        'l',
-        'xl'
-    ] as const
+    static radius =
+        [
+            'none',
+            's',
+            'm',
+            'l',
+            'xl'
+        ] as const;
 
     static color = [
         'none',
@@ -467,5 +467,5 @@ export class OnyksSchemas
         'warning',
         'info',
         'success'
-    ] as const
+    ] as const;
 }

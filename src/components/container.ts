@@ -1,5 +1,5 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, queryAssignedElements} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement, queryAssignedElements } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 
@@ -215,9 +215,9 @@ export class OnyksContainer extends LitElement
     `, OnyksStyles.scroll(':host')];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-container': OnyksContainer
     }

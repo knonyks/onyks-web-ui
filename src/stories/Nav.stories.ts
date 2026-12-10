@@ -1,40 +1,40 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Unstable or unverified/Navigation',
-    component: 'onyks-nav',
-    tags: ['autodocs'],
-    argTypes: 
+const meta: Meta =
     {
-        size: 
+        title: 'ONYKS WebUI/Unstable or unverified/Navigation',
+        component: 'onyks-nav',
+        tags: ['autodocs'],
+        argTypes:
+    {
+        size:
         {
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        "mobile-breakpoint": 
+        'mobile-breakpoint':
         {
             control: { type: 'number' },
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        "max-view-items": 
+        'max-view-items':
         {
             control: { type: 'number' },
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         }
     },
-    render: (_args) => html`
+        render: (_args) => html`
     <div style="height: 500px;">
         <onyks-nav size=${_args.size} mobile-breakpoint=${_args['mobile-breakpoint']} max-view-items=${_args['max-view-items']} style="position: relative;">
             <onyks-logo style="height: 60px; padding: var(--spacing-md); box-sizing: border-box; position: absolute; left: 0;"></onyks-logo>
@@ -58,33 +58,33 @@ const meta: Meta =
             <div slot="nav">Element No. 9</div>
         </onyks-nav>
     </div>`,
-    parameters:
+        parameters:
     {
         docs:
         {
             source:
             {
-                transform: (_originalCode: string, storyContext: any) => 
+                transform: (_originalCode: string, storyContext: any) =>
                 {
                     const { args } = storyContext;
                     return `
                     <onyks-avatar size="${args.size}" src="${args.src}" shape="${args.shape}"></onyks-avatar>
                     `;
                 }
-            },
+            }
         }
     }
-};
+    };
 
 export default meta;
 type Story = StoryObj;
 
-export const Base: Story = 
-{
-  args: 
+export const Base: Story =
+    {
+        args:
   {
-    size: 'm',
-    'mobile-breakpoint': 900,
-    'max-view-items': 3
+      size: 'm',
+      'mobile-breakpoint': 900,
+      'max-view-items': 3
   }
-};
+    };

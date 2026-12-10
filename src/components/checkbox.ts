@@ -5,13 +5,13 @@ import type { OnyksSize } from '../utils/types';
 @customElement('onyks-checkbox')
 export class OnyksCheckbox extends LitElement
 {
-    @property({ type: Boolean, reflect: true }) 
+    @property({ type: Boolean, reflect: true })
     checked = false;
 
     @property({ type: Boolean, reflect: true })
     disabled = false;
-    
-    @property({ type: String, reflect: true }) 
+
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
     static styles = css`
@@ -115,28 +115,28 @@ export class OnyksCheckbox extends LitElement
         }
     `;
 
-    render() 
+    render()
     {
         return html`<input type="checkbox" .checked=${this.checked} ?disabled=${this.disabled} @change=${this._handleChange} />`;
     }
 
-    private _handleChange(e: Event) 
+    private _handleChange(e: Event)
     {
         e.stopPropagation();
         const target = e.target as HTMLInputElement;
         this.checked = target.checked;
-        this.dispatchEvent(new CustomEvent('change', 
-        {
-            detail: { checked: this.checked },
-            bubbles: true,
-            composed: true
-        }));
+        this.dispatchEvent(new CustomEvent('change',
+            {
+                detail: { checked: this.checked },
+                bubbles: true,
+                composed: true
+            }));
     }
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-checkbox': OnyksCheckbox
     }

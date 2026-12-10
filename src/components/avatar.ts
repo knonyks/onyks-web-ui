@@ -1,5 +1,5 @@
-import {LitElement, css, html} from 'lit'
-import {customElement} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/types';
@@ -7,14 +7,14 @@ import type { OnyksSize } from '../utils/types';
 @customElement('onyks-avatar')
 export class OnyksAvatar extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({type: String, reflect: true})
-    src = "";
-    
-    @property({type: String, reflect: true})
-    shape = "circle";
+    @property({ type: String, reflect: true })
+    src = '';
+
+    @property({ type: String, reflect: true })
+    shape = 'circle';
 
     render()
     {
@@ -85,9 +85,9 @@ export class OnyksAvatar extends LitElement
     `, OnyksStyles.size('span')];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-avatar': OnyksAvatar
     }

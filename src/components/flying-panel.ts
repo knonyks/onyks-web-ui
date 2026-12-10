@@ -1,13 +1,12 @@
-import {LitElement, css, html} from 'lit'
-import {customElement} from 'lit/decorators.js'
+import { LitElement, css, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import type { OnyksSize } from '../utils/types';
-
 
 @customElement('onyks-flying-panel')
 export class Onyks_Flying_Panel extends LitElement
 {
-    @property({type: String, reflect: true})
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
     render()
@@ -33,9 +32,9 @@ export class Onyks_Flying_Panel extends LitElement
     `];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-flying-panel': Onyks_Flying_Panel
     }

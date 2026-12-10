@@ -14,7 +14,7 @@ const meta: Meta = {
         min=${args.min}></onyks-calendar>
     `,
 
-    argTypes: 
+    argTypes:
     {
         value:
         {
@@ -41,27 +41,28 @@ const meta: Meta = {
             description: 'Minimum date value that can be selected',
             table: { category: 'parameters' }
         },
-        "change":
+        'change':
         {
             action: 'change',
             description: 'Emit when user change the day; click on the calendar',
-            table: 
+            table:
             { category: 'events' }
         }
     },
-    
+
     parameters: {
-      docs: {
-        source: {
-          transform: (_originalCode: string, storyContext: any) => {
-            const { args } = storyContext;
-            return `
+        docs: {
+            source: {
+                transform: (_originalCode: string, storyContext: any) =>
+                {
+                    const { args } = storyContext;
+                    return `
                 <onyks-calendar value="${args.value}" size="${args.size}" min="${args.min}" max="${args.max}"></onyks-calendar>
             `;
-          }
-        },
-      }
-    },
+                }
+            }
+        }
+    }
 };
 
 export default meta;
@@ -69,9 +70,9 @@ type Story = StoryObj;
 
 export const Base: Story = {
     args: {
-        value: "2018-07-22",
+        value: '2018-07-22',
         size: 'l',
         min: '',
-        max: '',
+        max: ''
     }
 };

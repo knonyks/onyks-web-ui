@@ -1,19 +1,19 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 
-const meta: Meta = 
-{
-    title: 'ONYKS WebUI/Tile',
-    component: 'onyks-tile',
-    tags: ['autodocs'],
-    argTypes: 
+const meta: Meta =
     {
-        size: 
+        title: 'ONYKS WebUI/Tile',
+        component: 'onyks-tile',
+        tags: ['autodocs'],
+        argTypes:
+    {
+        size:
         {
             control: { type: 'select' },
             options: ['s', 'm', 'l', 'xl'],
             description: 'Sets the tile size.',
-            table: 
+            table:
             {
                 category: 'parameters'
             }
@@ -41,15 +41,15 @@ const meta: Meta =
         icon:
         {
             description: 'Bootstrap icon code used for the tile icon.',
-            table: 
+            table:
             {
                 category: 'parameters'
             }
         },
-        selected: 
+        selected:
         {
             description: 'Defines whether each tile is selected.',
-            table: 
+            table:
             {
                 category: 'parameters'
             }
@@ -64,26 +64,26 @@ const meta: Meta =
             }
         }
     },
-    render: (args) => html`
+        render: (args) => html`
         <onyks-container gap="m" type="group">
             ${args.icon.map((icon: any, index: any) => html`
                 <onyks-tile size=${args.size} gap=${args.gap} padding=${args.padding} icon=${icon} ?selected=${args.selected[index]}>${args.text}</onyks-tile>
             `)}
         </onyks-container>
     `,
-    parameters:
+        parameters:
     {
         docs:
         {
-            description: 
+            description:
             {
-            story: "Tile uses Bootstrap Icons for the options. We need to find CSS code (Code point) and put it in \
+                story: "Tile uses Bootstrap Icons for the options. We need to find CSS code (Code point) and put it in \
             the strip menu option parameter - ,,icon'' ; for example if we want to use \
-            icon (https://icons.getbootstrap.com/icons/0-circle/) we have to put ,,F840'' code: icon=\"F840\"" 
+            icon (https://icons.getbootstrap.com/icons/0-circle/) we have to put ,,F840'' code: icon=\"F840\""
             },
             source:
             {
-                transform: (_originalCode: string, storyContext: any) => 
+                transform: (_originalCode: string, storyContext: any) =>
                 {
                     const { args } = storyContext;
                     return `
@@ -94,23 +94,23 @@ const meta: Meta =
                     </onyks-container>
                     `;
                 }
-            },
+            }
         }
     }
-};
+    };
 
 export default meta;
 type Story = StoryObj;
 
-export const Base: Story = 
-{
-  args: 
+export const Base: Story =
+    {
+        args:
   {
-    size: 'm',
-    gap: 'm',
-    padding: 'm',
-    icon: ['F7CD', 'F62A', 'F7B4', 'F62A', 'F7CD'],
-    selected: [true, false, true, false, true],
-    text: 'Tile'
+      size: 'm',
+      gap: 'm',
+      padding: 'm',
+      icon: ['F7CD', 'F62A', 'F7B4', 'F62A', 'F7CD'],
+      selected: [true, false, true, false, true],
+      text: 'Tile'
   }
-};
+    };

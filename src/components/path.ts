@@ -1,10 +1,10 @@
-import {LitElement, css, html, type PropertyValues} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
+import { LitElement, css, html, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-path-chain')
-export class OnyksPathChain extends LitElement 
+export class OnyksPathChain extends LitElement
 {
     render()
     {
@@ -43,35 +43,35 @@ export class OnyksPathChain extends LitElement
 }
 
 @customElement('onyks-path')
-export class OnyksPath extends LitElement 
+export class OnyksPath extends LitElement
 {
     @property({ type: String, reflect: true }) size: OnyksSize = 'm';
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Array }) content: string[] = [];
 
-    protected updated(_changedProperties: PropertyValues) 
+    protected updated(_changedProperties: PropertyValues)
     {
         super.updated(_changedProperties);
-        if (_changedProperties.has('content')) 
+        if (_changedProperties.has('content'))
         {
-            setTimeout(() => 
+            setTimeout(() =>
             {
                 this.scrollLeft = this.scrollWidth;
             }, 0);
         }
     }
 
-    private _handleItemClick(index: number) 
+    private _handleItemClick(index: number)
     {
-        if(!this.disabled)
+        if (!this.disabled)
         {
             this.content = this.content.slice(0, index + 1);
-            this.dispatchEvent(new CustomEvent('path-change', 
-            {
-                detail: { path: [...this.content] },
-                bubbles: true,
-                composed: true
-            }));
+            this.dispatchEvent(new CustomEvent('path-change',
+                {
+                    detail: { path: [...this.content] },
+                    bubbles: true,
+                    composed: true
+                }));
         }
     }
 
@@ -121,9 +121,9 @@ export class OnyksPath extends LitElement
     `, OnyksStyles.size('onyks-path-chain', 'size'), OnyksStyles.scroll(':host')];
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-path': OnyksPath,
         'onyks-path-chain': OnyksPathChain

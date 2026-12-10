@@ -1,22 +1,22 @@
-import {LitElement, css, html} from 'lit'
-import {customElement, property} from 'lit/decorators.js'
-import { OnyksStyles } from '../utils/styles'
+import { LitElement, css, html } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import { OnyksStyles } from '../utils/styles';
 
 @customElement('onyks-panel')
-export class OnyksPanel extends LitElement 
+export class OnyksPanel extends LitElement
 {
-    @property({type: String, reflect: true})
-    side = 'none'
+    @property({ type: String, reflect: true })
+    side = 'none';
 
-    @property({type: String, reflect: true, attribute: 'radius'})
-    radius = 'm'
+    @property({ type: String, reflect: true, attribute: 'radius' })
+    radius = 'm';
 
-    @property({type: String, reflect: true, attribute: 'padding'})
-    padding = 'm'
+    @property({ type: String, reflect: true, attribute: 'padding' })
+    padding = 'm';
 
-    render() 
+    render()
     {
-        return html`<slot></slot>`
+        return html`<slot></slot>`;
     }
 
     static styles = [css`
@@ -51,13 +51,12 @@ export class OnyksPanel extends LitElement
             border-top-left-radius: 0 !important;
             border-top-right-radius: 0 !important;
         }
-    `, OnyksStyles.size(), OnyksStyles.scroll(':host'), OnyksStyles.padding(), OnyksStyles.radius()]
+    `, OnyksStyles.size(), OnyksStyles.scroll(':host'), OnyksStyles.padding(), OnyksStyles.radius()];
 }
 
-
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-panel': OnyksPanel
     }

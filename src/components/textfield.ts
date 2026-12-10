@@ -8,42 +8,42 @@ export interface TextfieldOption {
 }
 
 @customElement('onyks-textfield')
-export class Onyks_Textfield extends LitElement 
+export class Onyks_Textfield extends LitElement
 {
-    static override shadowRootOptions = 
-    {
-        ...LitElement.shadowRootOptions,
-        delegatesFocus: true
-    };
+    static override shadowRootOptions =
+        {
+            ...LitElement.shadowRootOptions,
+            delegatesFocus: true
+        };
 
-    @property({ type: String, reflect: true }) 
+    @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({ type: String, reflect: true }) 
-    placeholder = "";
+    @property({ type: String, reflect: true })
+    placeholder = '';
 
-    @property({ type: String, reflect: true }) 
-    type = "text";
+    @property({ type: String, reflect: true })
+    type = 'text';
 
-    @property({ type: String, reflect: true }) 
-    label = "";
+    @property({ type: String, reflect: true })
+    label = '';
 
-    @property({ type: String, reflect: true }) 
-    value = "";
+    @property({ type: String, reflect: true })
+    value = '';
 
-    @property({ type: Boolean, reflect: true }) 
+    @property({ type: Boolean, reflect: true })
     disabled = false;
 
-    @property({ type: Boolean, reflect: true }) 
+    @property({ type: Boolean, reflect: true })
     error = false;
 
     @property({ type: Boolean, reflect: true })
     dropdown = false;
 
-    @property({ attribute: false }) 
+    @property({ attribute: false })
     options: TextfieldOption[] = [];
 
-    @property({ type: Number }) 
+    @property({ type: Number })
     scrollThreshold = 8;
 
     @state() private _open = false;
@@ -52,18 +52,18 @@ export class Onyks_Textfield extends LitElement
     private _scrolledToEnd = false;
     private _movedByKeyboard = false;
 
-    private _handleInput(e: Event) 
+    private _handleInput(e: Event)
     {
         const input = e.target as HTMLInputElement;
         this.value = input.value;
-        if (this.dropdown) 
+        if (this.dropdown)
         {
             this._open = true;
             this._activeIndex = -1;
         }
     }
 
-    render() 
+    render()
     {
         return html`
             <div class="wrapper ${this.error ? 'is-error' : ''}">
@@ -94,7 +94,7 @@ export class Onyks_Textfield extends LitElement
         `;
     }
 
-    private renderErrorIcon() 
+    private renderErrorIcon()
     {
         return html`
             <svg class="error-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -103,11 +103,13 @@ export class Onyks_Textfield extends LitElement
         `;
     }
 
-    private get _isListVisible() {
+    private get _isListVisible()
+    {
         return this.dropdown && this._open && !this.disabled && this.options.length > 0;
     }
 
-    private renderDropdown() {
+    private renderDropdown()
+    {
         return html`
             <ul
                 class="dropdown"
@@ -130,21 +132,24 @@ export class Onyks_Textfield extends LitElement
         `;
     }
 
-    private _handleFocus() 
+    private _handleFocus()
     {
         if (this.dropdown) this._open = true;
     }
 
-    private _close() {
+    private _close()
+    {
         this._open = false;
         this._activeIndex = -1;
     }
 
-    private _handleKeydown(e: KeyboardEvent) {
+    private _handleKeydown(e: KeyboardEvent)
+    {
         if (!this.dropdown) return;
         const lastIndex = this.options.length - 1;
 
-        switch (e.key) {
+        switch (e.key)
+        {
             case 'ArrowDown':
                 e.preventDefault();
                 this._open = true;
@@ -160,14 +165,16 @@ export class Onyks_Textfield extends LitElement
                 break;
 
             case 'Enter':
-                if (this._isListVisible && this._activeIndex >= 0) {
+                if (this._isListVisible && this._activeIndex >= 0)
+                {
                     e.preventDefault();
                     this._selectOption(this.options[this._activeIndex]);
                 }
                 break;
 
             case 'Escape':
-                if (this._isListVisible) {
+                if (this._isListVisible)
+                {
                     e.preventDefault();
                     this._close();
                 }
@@ -175,7 +182,8 @@ export class Onyks_Textfield extends LitElement
         }
     }
 
-    private _selectOption(option: TextfieldOption) {
+    private _selectOption(option: TextfieldOption)
+    {
         this.value = option.label;
         this._close();
         this.dispatchEvent(new CustomEvent('option-selected', {
@@ -185,33 +193,41 @@ export class Onyks_Textfield extends LitElement
         }));
     }
 
-    private _handleListScroll(e: Event) {
+    private _handleListScroll(e: Event)
+    {
         const list = e.currentTarget as HTMLElement;
         const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight <= this.scrollThreshold;
 
-        if (atEnd && !this._scrolledToEnd) {
+        if (atEnd && !this._scrolledToEnd)
+        {
             this.dispatchEvent(new CustomEvent('scroll-end', { bubbles: true, composed: true }));
         }
         this._scrolledToEnd = atEnd;
     }
 
-    protected override willUpdate(changed: PropertyValues) {
-        if (changed.has('options')) {
+    protected override willUpdate(changed: PropertyValues)
+    {
+        if (changed.has('options'))
+        {
             this._scrolledToEnd = false;
-            if (this._activeIndex > this.options.length - 1) {
+            if (this._activeIndex > this.options.length - 1)
+            {
                 this._activeIndex = this.options.length - 1;
             }
         }
     }
 
-    protected override updated(changed: PropertyValues) {
-        if (changed.has('_activeIndex') && this._movedByKeyboard) {
+    protected override updated(changed: PropertyValues)
+    {
+        if (changed.has('_activeIndex') && this._movedByKeyboard)
+        {
             this._movedByKeyboard = false;
             this._scrollToActive();
         }
     }
 
-    private _scrollToActive() {
+    private _scrollToActive()
+    {
         const list = this.renderRoot.querySelector<HTMLElement>('.dropdown');
         const item = list?.children[this._activeIndex] as HTMLElement | undefined;
         if (!list || !item) return;
@@ -219,9 +235,12 @@ export class Onyks_Textfield extends LitElement
         const itemTop = item.offsetTop;
         const itemBottom = itemTop + item.offsetHeight;
 
-        if (itemTop < list.scrollTop) {
+        if (itemTop < list.scrollTop)
+        {
             list.scrollTop = itemTop;
-        } else if (itemBottom > list.scrollTop + list.clientHeight) {
+        }
+        else if (itemBottom > list.scrollTop + list.clientHeight)
+        {
             list.scrollTop = itemBottom - list.clientHeight;
         }
     }
@@ -334,9 +353,9 @@ export class Onyks_Textfield extends LitElement
     `;
 }
 
-declare global 
+declare global
 {
-    interface HTMLElementTagNameMap 
+    interface HTMLElementTagNameMap
     {
         'onyks-textfield': Onyks_Textfield;
     }

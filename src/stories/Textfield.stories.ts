@@ -89,17 +89,18 @@ const meta: Meta = {
     },
 
     parameters: {
-      docs: {
-        source: {
-          transform: (_originalCode: string, storyContext: any) => {
-            const { args } = storyContext;
-            return `
+        docs: {
+            source: {
+                transform: (_originalCode: string, storyContext: any) =>
+                {
+                    const { args } = storyContext;
+                    return `
             <onyks-textfield size="${args.size}" placeholder="${args.placeholder}" type="${args.type}" label="${args.label}" value="${args.value}" ${args.disabled ? 'disabled' : ''} ${args.error ? 'error' : ''}>
             </onyks-textfield>`;
-          }
-        },
-      }
-    },
+                }
+            }
+        }
+    }
 };
 
 export default meta;
@@ -141,7 +142,8 @@ export const Dropdown: Story = {
                 placeholder=${args.placeholder}
                 label=${args.label}
                 .options=${countries}
-                @input=${(e: Event) => {
+                @input=${(e: Event) =>
+                {
                     const field = e.currentTarget as any;
                     const text = field.value.toLowerCase();
                     field.options = countries.filter(c => c.label.toLowerCase().includes(text));
@@ -202,7 +204,8 @@ export const Dropdown_Infinite_Scroll: Story = {
                 placeholder=${args.placeholder}
                 label=${args.label}
                 .options=${allItems.slice(0, PAGE_SIZE)}
-                @scroll-end=${(e: Event) => {
+                @scroll-end=${(e: Event) =>
+                {
                     args['scroll-end']?.(e);
                     const field = e.currentTarget as any;
                     const next = allItems.slice(field.options.length, field.options.length + PAGE_SIZE);
