@@ -25,6 +25,16 @@ You can now use the package's elements in your project. You can check it with th
 <onyks-button>I'm here and it's working!</onyks-button>
 ```
 
+### Themes
+
+Components use the dark theme by default. To pick a theme, and to give the page the theme's background, text colour and font, set `data-onyks-theme` on `<body>` (or on any element, to theme only that part of the page):
+
+```html
+<body data-onyks-theme="dark">  <!-- dark, light, blue, green, pink -->
+```
+
+Without the attribute the stylesheet does not touch your page's own styles.
+
 ### Custom elements with the ONYKS WebUI style
 
 When creating custom elements, use the CSS variables listed below to match the ONYKS WebUI styles for fonts, text sizes, spacing etc.

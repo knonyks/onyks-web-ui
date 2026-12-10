@@ -2,7 +2,7 @@ import { LitElement, css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import type { OnyksTextSize } from '../utils/types';
+import type { OnyksTextSize } from '../utils/schemas';
 
 @customElement('onyks-text')
 export class OnyksText extends LitElement

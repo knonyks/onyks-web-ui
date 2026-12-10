@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state, query } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-file-upload')
 export class OnyksFileUpload extends LitElement

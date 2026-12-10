@@ -1,6 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-checkbox')
 export class OnyksCheckbox extends LitElement

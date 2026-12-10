@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { onyksStyleSize } from './_styles';
-import type { OnyksSize } from '../utils/types';
+import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-pagination-nav')
 export class OnyksPaginationNav extends LitElement
@@ -138,7 +138,7 @@ export class OnyksPaginationNav extends LitElement
             font-family: 'bootstrap-icons';
             display: block;
         }
-    `, onyksStyleSize];
+    `, OnyksStyles.size('.onyks-size')];
 }
 
 declare global

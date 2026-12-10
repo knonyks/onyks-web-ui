@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-loading-bar')
 export class OnyksLoadingBar extends LitElement

@@ -1,6 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 const months: string[] = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const weekdays: string[] = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];

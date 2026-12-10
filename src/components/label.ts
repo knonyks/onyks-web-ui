@@ -1,6 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-label')
 export class Onyks_Label extends LitElement
@@ -27,14 +27,14 @@ export class Onyks_Label extends LitElement
             width: 100%;
             height: 100%;
             display: inline-flex;
-            font-family: var(--font);
-            color: var(--color);
+            font-family: var(--onyks-font);
+            color: var(--onyks-on-surface);
         }
 
-        .s {font-size: var(--size-sm);}
-        .m {font-size: var(--size-md);}
-        .l {font-size: var(--size-lg);}
-        .xl {font-size:  var(--size-xl);}
+        .s {font-size: var(--onyks-size-sm);}
+        .m {font-size: var(--onyks-size-md);}
+        .l {font-size: var(--onyks-size-lg);}
+        .xl {font-size:  var(--onyks-size-xl);}
 
         :host
         {
@@ -46,7 +46,7 @@ export class Onyks_Label extends LitElement
 
         *
         {
-            font-family: var(--font);
+            font-family: var(--onyks-font);
         }
     `;
 }

@@ -2,8 +2,8 @@ import { LitElement, css, html } from 'lit';
 import { customElement } from 'lit/decorators.js';
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import { onyksIconChar, onyksIconStyle } from '../utils/icons';
-import type { OnyksSize } from '../utils/types';
+import { OnyksIcons } from '../utils/icons';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-tile')
 export class OnyksTile extends LitElement
@@ -26,7 +26,7 @@ export class OnyksTile extends LitElement
     render()
     {
         return html`
-            <span class="icon onyks-icon" part="icon" aria-hidden="true">${onyksIconChar(this.icon)}</span>
+            <span class="icon onyks-icon" part="icon" aria-hidden="true">${OnyksIcons.char(this.icon)}</span>
             <slot></slot>
         `;
     }
@@ -69,7 +69,7 @@ export class OnyksTile extends LitElement
             flex: 1;
         }
 
-    `, onyksIconStyle, OnyksStyles.size(), OnyksStyles.padding(), OnyksStyles.gap()];
+    `, OnyksIcons.style, OnyksStyles.size(), OnyksStyles.padding(), OnyksStyles.gap()];
 }
 
 declare global

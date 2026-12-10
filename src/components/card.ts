@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import type { OnyksSize, OnyksTextSize } from '../utils/types';
+import type { OnyksSize, OnyksTextSize } from '../utils/schemas';
 
 @customElement('onyks-card')
 export class OnyksCard extends LitElement

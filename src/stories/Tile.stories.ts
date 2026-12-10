@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/web-components';
 
 const meta: Meta =
     {
-        title: 'ONYKS WebUI/Tile',
+        title: 'ONYKS WebUI/Unstable or unverified/Tile',
         component: 'onyks-tile',
         tags: ['autodocs'],
         argTypes:

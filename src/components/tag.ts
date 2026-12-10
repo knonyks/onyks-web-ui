@@ -1,8 +1,8 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import { onyksIconChar, onyksIconStyle } from '../utils/icons';
-import type { OnyksSize } from '../utils/types';
+import { OnyksIcons } from '../utils/icons';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-tag')
 export class OnyksTag extends LitElement
@@ -26,7 +26,7 @@ export class OnyksTag extends LitElement
 
     render()
     {
-        const glyph = onyksIconChar(this.icon);
+        const glyph = OnyksIcons.char(this.icon);
         return html`
             ${glyph ? html`<span class="tag-icon onyks-icon" part="icon" aria-hidden="true">${glyph}</span>` : ''}
             <span class="text"><slot></slot></span>
@@ -70,7 +70,7 @@ export class OnyksTag extends LitElement
             gap: var(--onyks-spacing-sm);
             max-width: 300px;
         }
-    `, onyksIconStyle, OnyksStyles.size(''), OnyksStyles.background()];
+    `, OnyksIcons.style, OnyksStyles.size(''), OnyksStyles.background()];
 }
 
 declare global

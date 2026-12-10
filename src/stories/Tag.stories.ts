@@ -1,10 +1,10 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
-import { OnyksSchemas } from '../utils/styles';
+import { OnyksSchemas } from '../utils/schemas';
 
 const meta: Meta =
     {
-        title: 'ONYKS WebUI/Tag',
+        title: 'ONYKS WebUI/Unstable or unverified/Tag',
         component: 'onyks-tag',
         tags: ['autodocs'],
 

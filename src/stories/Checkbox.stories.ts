@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/web-components';
 
 const meta: Meta =
     {
-        title: 'ONYKS WebUI/Checkbox',
+        title: 'ONYKS WebUI/Unstable or unverified/Checkbox',
         component: 'onyks-checkbox',
         tags: ['autodocs'],
         render: (args) => html`

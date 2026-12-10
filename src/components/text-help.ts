@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-text-help')
 export class Onyks_Text_Help extends LitElement
@@ -27,12 +27,12 @@ export class Onyks_Text_Help extends LitElement
             height: fit-content;
         }
 
-        .color-red { color: var(--color-red, red); }
-        .color-green { color: var(--color-green, green); }
-        .color-blue { color: var(--color-blue, blue); }
-        .color-yellow { color: var(--color-yellow, yellow); }
-        .color-orange { color: var(--color-orange, orange); }
-        .color-purple { color: var(--color-purple, purple); }
+        .color-red { color: var(--onyks-red, red); }
+        .color-green { color: var(--onyks-green, green); }
+        .color-blue { color: var(--onyks-blue, blue); }
+        .color-yellow { color: var(--onyks-yellow, yellow); }
+        .color-orange { color: var(--onyks-orange, orange); }
+        .color-purple { color: var(--onyks-purple, purple); }
 
         /* Zmiana z p na div */
         div {
@@ -46,10 +46,10 @@ export class Onyks_Text_Help extends LitElement
         }
 
         /* Rozmiary */
-        .size-s { font-size: var(--size-sm, 0.75rem); }
-        .size-m { font-size: var(--size-md, 0.875rem); }
-        .size-l { font-size: var(--size-lg, 1rem); }
-        .size-xl { font-size: var(--size-xl, 1.25rem); }
+        .size-s { font-size: var(--onyks-size-sm, 0.75rem); }
+        .size-m { font-size: var(--onyks-size-md, 0.875rem); }
+        .size-l { font-size: var(--onyks-size-lg, 1rem); }
+        .size-xl { font-size: var(--onyks-size-xl, 1.25rem); }
     `;
 }
 

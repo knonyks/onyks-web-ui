@@ -9,7 +9,7 @@ import 'prismjs/plugins/line-numbers/prism-line-numbers.js';
 // Import stylów Prisma (możesz zmienić 'prism-tomorrow' na inny motyw)
 import prismTheme from 'prismjs/themes/prism-tomorrow.css?inline';
 import prismLineNumbersTheme from 'prismjs/plugins/line-numbers/prism-line-numbers.css?inline';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 // UWAGA: Prism domyślnie ładuje tylko podstawowe języki (HTML, JS, CSS).
 // Jeśli potrzebujesz innych, zaimportuj je tutaj, np.:

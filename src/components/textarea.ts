@@ -1,6 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import type { OnyksSize } from '../utils/types';
+import type { OnyksSize } from '../utils/schemas';
 
 @customElement('onyks-textarea')
 export class Onyks_Textarea extends LitElement
@@ -96,7 +96,7 @@ export class Onyks_Textarea extends LitElement
         }
 
         * {
-            font-family: var(--font, inherit);
+            font-family: var(--onyks-font, inherit);
         }
 
         .wrapper {

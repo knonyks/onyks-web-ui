@@ -3,6 +3,7 @@ import type { TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import { repeat } from 'lit/directives/repeat.js';
+import './alert';
 
 export type OnyksToastType = 'info' | 'success' | 'error' | 'warning';
 
@@ -25,7 +26,7 @@ declare global
 export class OnyksToast extends LitElement
 {
     @property({ attribute: false }) message = '';
-    @property({ type: String, reflect: true }) type = 'info';
+    @property({ type: String, reflect: true }) type: OnyksToastType = 'info';
     @property({ type: Number }) duration = 4000;
     @property({ type: Boolean, reflect: true }) closing = false;
 
@@ -105,7 +106,7 @@ export class OnyksToast extends LitElement
     render()
     {
         return html`
-    <onyks-alert role="status" type="${this.type}" closable @close="${this._close}">
+    <onyks-alert role="status" type="${this.type}" closable @close="${(e: Event) => { e.preventDefault(); this._close(); }}">
         ${this.message}
     </onyks-alert>
     `;
