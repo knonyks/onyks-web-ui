@@ -24,21 +24,22 @@
 /* Default and dark theme */
 :root, [data-onyks-theme="dark"]
 {
+    color-scheme: dark;
+
     /* General */
     --onyks-surface: #1f1f1f;
     --onyks-on-surface: #fff;
-    
+
     /* Surface 1 */
     --onyks-surface-1: #242529;
     --onyks-on-surface-1: #fff;
     --onyks-surface-1-hover: #37383e;
     --onyks-surface-1-selected: #3e4047;
     --onyks-surface-1-border: #6c6d70;
-    --onyks-surface-1-placeholder: #98999e; /* DODAJ DO INNYCH MOTYWÓW POZDRAWIAM UWU */
+    --onyks-surface-1-placeholder: #98999e;
 
     /* Surface 2 */
     --onyks-surface-2: #3a3c40;
-    
 
     /* Specialized colors */
     --onyks-accent: #fa5252;
@@ -59,52 +60,40 @@
     /* Classic colors */
     --onyks-red: #ef4444;
     --onyks-on-red: #ffffff;
-    --onyks-red-shadow: hsl(from var(--onyks-red) h s 30%);
-    
+
     --onyks-blue: #3b82f6;
     --onyks-on-blue: #ffffff;
-    --onyks-blue-shadow: hsl(from var(--onyks-blue) h s 30%);
 
     --onyks-green: #10b981;
     --onyks-on-green: #ffffff;
-    --onyks-green-shadow: hsl(from var(--onyks-green) h s 30%);
 
     --onyks-yellow: #f59e0b;
     --onyks-on-yellow: #000000;
-    --onyks-yellow-shadow: hsl(from var(--onyks-yellow) h s 30%);
 
     --onyks-gray: #64748b;
     --onyks-on-gray: #ffffff;
-    --onyks-gray-shadow: hsl(from var(--onyks-gray) h s 30%);
 
     --onyks-purple: #7940ff;
     --onyks-on-purple: #ffffff;
-    --onyks-purple-shadow: hsl(from var(--onyks-purple) h s 30%);
 
     --onyks-orange: #f97316;
     --onyks-on-orange: #000000;
-    --onyks-orange-shadow: hsl(from var(--onyks-orange) h s 30%);
 
     --onyks-pink: #ec4899;
     --onyks-on-pink: #000000;
-    --onyks-pink-shadow: hsl(from var(--onyks-pink) h s 30%);
 
     --onyks-cyan: #06b6d4;
     --onyks-on-cyan: #000000;
-    --onyks-cyan-shadow: hsl(from var(--onyks-cyan) h s 30%);
 
     --onyks-teal: #14b8a6;
     --onyks-on-teal: #000000;
-    --onyks-teal-shadow: hsl(from var(--onyks-teal) h s 30%);
 
     --onyks-indigo: #6366f1;
     --onyks-on-indigo: #ffffff;
-    --onyks-indigo-shadow: hsl(from var(--onyks-indigo) h s 30%);
 
     --onyks-lime: #84cc16;
     --onyks-on-lime: #000000;
-    --onyks-lime-shadow: hsl(from var(--onyks-lime) h s 30%);
-    
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
     --onyks-scroll-thumb: #717171;
@@ -113,19 +102,22 @@
 
 [data-onyks-theme="blue"]
 {
+    color-scheme: dark;
+
     /* General */
     --onyks-surface: #180d59;
     --onyks-on-surface: #fff;
-    
-    /* Elements */
+
+    /* Surface 1 */
     --onyks-surface-1: #21117a;
     --onyks-on-surface-1: #fff;
     --onyks-surface-1-hover: #1800a0;
     --onyks-surface-1-selected: #1e1457;
     --onyks-surface-1-border: #ffffff;
+    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
 
+    /* Surface 2 */
     --onyks-surface-2: #311e9c;
-    
 
     /* Specialized colors */
     --onyks-accent: #0040ff;
@@ -146,7 +138,7 @@
     /* Classic colors */
     --onyks-red: #ff4949;
     --onyks-on-red: #fff;
-    
+
     --onyks-blue: #0080ff;
     --onyks-on-blue: #fff;
 
@@ -155,32 +147,55 @@
 
     --onyks-yellow: #fbff00;
     --onyks-on-yellow: #000;
-    
+
+    --onyks-gray: #64748b;
+    --onyks-on-gray: #ffffff;
+
+    --onyks-purple: #7940ff;
+    --onyks-on-purple: #ffffff;
+
+    --onyks-orange: #f97316;
+    --onyks-on-orange: #000000;
+
+    --onyks-pink: #ec4899;
+    --onyks-on-pink: #000000;
+
+    --onyks-cyan: #06b6d4;
+    --onyks-on-cyan: #000000;
+
+    --onyks-teal: #14b8a6;
+    --onyks-on-teal: #000000;
+
+    --onyks-indigo: #6366f1;
+    --onyks-on-indigo: #ffffff;
+
+    --onyks-lime: #84cc16;
+    --onyks-on-lime: #000000;
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
     --onyks-scroll-thumb: #ffffff;
     --onyks-scroll-size: 14px;
-
-
-    /* Other */
-    --onyks-logo-invert: 0;
 }
 
 [data-onyks-theme="green"]
 {
+    color-scheme: dark;
+
     /* General */
     --onyks-surface: #13410f;
     --onyks-on-surface: #fff;
-    
-    /* Elements */
+
+    /* Surface 1 */
     --onyks-surface-1: #26741f;
     --onyks-on-surface-1: #fff;
     --onyks-surface-1-hover: #446e41;
     --onyks-surface-1-selected: #26911c;
     --onyks-surface-1-border: #7eff72;
+    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
 
+    /* Surface 2 */
     --onyks-surface-2: #2b5427;
-    
 
     /* Specialized colors */
     --onyks-accent: #22ff77;
@@ -201,7 +216,7 @@
     /* Classic colors */
     --onyks-red: #ff4949;
     --onyks-on-red: #fff;
-    
+
     --onyks-blue: #0080ff;
     --onyks-on-blue: #fff;
 
@@ -210,32 +225,55 @@
 
     --onyks-yellow: #fbff00;
     --onyks-on-yellow: #000;
-    
+
+    --onyks-gray: #64748b;
+    --onyks-on-gray: #ffffff;
+
+    --onyks-purple: #7940ff;
+    --onyks-on-purple: #ffffff;
+
+    --onyks-orange: #f97316;
+    --onyks-on-orange: #000000;
+
+    --onyks-pink: #ec4899;
+    --onyks-on-pink: #000000;
+
+    --onyks-cyan: #06b6d4;
+    --onyks-on-cyan: #000000;
+
+    --onyks-teal: #14b8a6;
+    --onyks-on-teal: #000000;
+
+    --onyks-indigo: #6366f1;
+    --onyks-on-indigo: #ffffff;
+
+    --onyks-lime: #84cc16;
+    --onyks-on-lime: #000000;
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
     --onyks-scroll-thumb: #87c743;
     --onyks-scroll-size: 14px;
-
-
-    /* Other */
-    --onyks-logo-invert: 0;
 }
 
 [data-onyks-theme="light"]
 {
+    color-scheme: light;
+
     /* General */
     --onyks-surface: #ffffff;
     --onyks-on-surface: #000;
-    
-    /* Elements */
+
+    /* Surface 1 */
     --onyks-surface-1: #c0c0c0;
     --onyks-on-surface-1: #000;
     --onyks-surface-1-hover: #818181;
     --onyks-surface-1-selected: #707070;
     --onyks-surface-1-border: #000000;
+    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
 
+    /* Surface 2 */
     --onyks-surface-2: #848484;
-    
 
     /* Specialized colors */
     --onyks-accent: #0040ff;
@@ -256,7 +294,7 @@
     /* Classic colors */
     --onyks-red: #ff4949;
     --onyks-on-red: #fff;
-    
+
     --onyks-blue: #0080ff;
     --onyks-on-blue: #fff;
 
@@ -265,32 +303,55 @@
 
     --onyks-yellow: #fbff00;
     --onyks-on-yellow: #000;
-    
+
+    --onyks-gray: #64748b;
+    --onyks-on-gray: #ffffff;
+
+    --onyks-purple: #7940ff;
+    --onyks-on-purple: #ffffff;
+
+    --onyks-orange: #f97316;
+    --onyks-on-orange: #000000;
+
+    --onyks-pink: #ec4899;
+    --onyks-on-pink: #000000;
+
+    --onyks-cyan: #06b6d4;
+    --onyks-on-cyan: #000000;
+
+    --onyks-teal: #14b8a6;
+    --onyks-on-teal: #000000;
+
+    --onyks-indigo: #6366f1;
+    --onyks-on-indigo: #ffffff;
+
+    --onyks-lime: #84cc16;
+    --onyks-on-lime: #000000;
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
     --onyks-scroll-thumb: #000;
     --onyks-scroll-size: 14px;
-
-
-    /* Other */
-    --onyks-logo-invert: 0;
 }
 
 [data-onyks-theme="pink"]
 {
+    color-scheme: light;
+
     /* General */
     --onyks-surface: #ffaef1;
     --onyks-on-surface: #000;
-    
-    /* Elements */
+
+    /* Surface 1 */
     --onyks-surface-1: #ff58e3;
     --onyks-on-surface-1: #000;
     --onyks-surface-1-hover: #d558ff;
     --onyks-surface-1-selected: #c9aeff;
     --onyks-surface-1-border: #ff00d4;
+    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
 
+    /* Surface 2 */
     --onyks-surface-2: #ff5cbb;
-    
 
     /* Specialized colors */
     --onyks-accent: #bf00ff;
@@ -311,7 +372,7 @@
     /* Classic colors */
     --onyks-red: #ff4949;
     --onyks-on-red: #fff;
-    
+
     --onyks-blue: #0080ff;
     --onyks-on-blue: #fff;
 
@@ -320,18 +381,59 @@
 
     --onyks-yellow: #fbff00;
     --onyks-on-yellow: #000;
-    
+
+    --onyks-gray: #64748b;
+    --onyks-on-gray: #ffffff;
+
+    --onyks-purple: #7940ff;
+    --onyks-on-purple: #ffffff;
+
+    --onyks-orange: #f97316;
+    --onyks-on-orange: #000000;
+
+    --onyks-pink: #ec4899;
+    --onyks-on-pink: #000000;
+
+    --onyks-cyan: #06b6d4;
+    --onyks-on-cyan: #000000;
+
+    --onyks-teal: #14b8a6;
+    --onyks-on-teal: #000000;
+
+    --onyks-indigo: #6366f1;
+    --onyks-on-indigo: #ffffff;
+
+    --onyks-lime: #84cc16;
+    --onyks-on-lime: #000000;
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
     --onyks-scroll-thumb: #ff6daa;
     --onyks-scroll-size: 14px;
-
-
-    /* Other */
-    --onyks-logo-invert: 0;
 }
 
-body
+/* Darker shades, computed from each theme's own colours (so they follow theme overrides) */
+:root, [data-onyks-theme]
+{
+    --onyks-red-shadow: hsl(from var(--onyks-red) h s 30%);
+    --onyks-blue-shadow: hsl(from var(--onyks-blue) h s 30%);
+    --onyks-green-shadow: hsl(from var(--onyks-green) h s 30%);
+    --onyks-yellow-shadow: hsl(from var(--onyks-yellow) h s 30%);
+    --onyks-gray-shadow: hsl(from var(--onyks-gray) h s 30%);
+    --onyks-purple-shadow: hsl(from var(--onyks-purple) h s 30%);
+    --onyks-orange-shadow: hsl(from var(--onyks-orange) h s 30%);
+    --onyks-pink-shadow: hsl(from var(--onyks-pink) h s 30%);
+    --onyks-cyan-shadow: hsl(from var(--onyks-cyan) h s 30%);
+    --onyks-teal-shadow: hsl(from var(--onyks-teal) h s 30%);
+    --onyks-indigo-shadow: hsl(from var(--onyks-indigo) h s 30%);
+    --onyks-lime-shadow: hsl(from var(--onyks-lime) h s 30%);
+}
+
+/*
+ * Base colours for an element that picks a theme (usually <body data-onyks-theme="...">).
+ * Opt-in and zero specificity, so it never fights the page's own styles.
+ */
+:where([data-onyks-theme])
 {
     background-color: var(--onyks-surface);
     color: var(--onyks-on-surface);

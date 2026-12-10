@@ -1,19 +1,35 @@
-import { LitElement, css, html } from 'lit';
-import { customElement, queryAssignedElements } from 'lit/decorators.js';
-import { property } from 'lit/decorators.js';
-import { OnyksStyles } from '../utils/styles';
+import { LitElement, css, html, unsafeCSS, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+
+export type OnyksContainerType = 'stack' | 'group' | 'grid';
+export type OnyksContainerSpacing = 'none' | 's' | 'm' | 'l' | 'xl';
+export type OnyksContainerAlign = 'start' | 'center' | 'end' | 'stretch' | 'baseline';
+export type OnyksContainerJustify = 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly';
+
+const MAX_SPAN = 12;
+
+const spanRules = unsafeCSS(Array.from({ length: MAX_SPAN }, (_, i) => `
+    :host([type="grid"]) ::slotted([subcols="${i + 1}"]) { grid-column: span ${i + 1}; }
+    :host([type="grid"]) ::slotted([subrows="${i + 1}"]) { grid-row: span ${i + 1}; }
+`).join(''));
 
 @customElement('onyks-container')
 export class OnyksContainer extends LitElement
 {
     @property({ type: String, reflect: true })
-    gap = '';
+    type: OnyksContainerType = 'stack';
 
     @property({ type: String, reflect: true })
-    padding = '';
+    gap: OnyksContainerSpacing | '' = '';
 
     @property({ type: String, reflect: true })
-    type = 'stack'; // grid, stack, group
+    padding: OnyksContainerSpacing | '' = '';
+
+    @property({ type: String, reflect: true })
+    align: OnyksContainerAlign = 'stretch';
+
+    @property({ type: String, reflect: true })
+    justify: OnyksContainerJustify = 'start';
 
     @property({ type: Number, reflect: true })
     cols = 0;
@@ -21,198 +37,150 @@ export class OnyksContainer extends LitElement
     @property({ type: Number, reflect: true })
     rows = 0;
 
-    @property({ type: String, reflect: true })
-    align = 'start'; // start, center, end
+    @property({ type: String, reflect: true, attribute: 'min-col-width' })
+    minColWidth = '';
 
-    @property({ type: String, reflect: true })
-    justify = 'start'; // start, center, end, between
+    @property({ type: Boolean, reflect: true })
+    nowrap = false;
 
-    @property({ type: Number, attribute: 'mobile-breakpoint', reflect: true })
-    mobileBreakpoint = 300;
+    @property({ type: Number, reflect: true, attribute: 'mobile-breakpoint' })
+    mobileBreakpoint = 0;
 
-    @queryAssignedElements({ flatten: true })
-    _assignedElements!: Array<HTMLElement>;
+    @property({ type: Boolean, reflect: true })
+    collapsed = false;
 
-    private _observer = new MutationObserver(() =>
-    {
-        this._applyGridStyles();
-    });
+    private _resizeObserver = new ResizeObserver(() => this._checkWidth());
 
     connectedCallback()
     {
         super.connectedCallback();
-        this._updateObservers();
+        this._resizeObserver.observe(this);
     }
 
     disconnectedCallback()
     {
         super.disconnectedCallback();
-        this._observer.disconnect();
+        this._resizeObserver.disconnect();
+    }
+
+    protected willUpdate(changed: PropertyValues<this>)
+    {
+        if (changed.has('cols') || changed.has('rows') || changed.has('minColWidth'))
+        {
+            const cols = Math.max(0, Math.floor(Number(this.cols) || 0));
+            const rows = Math.max(0, Math.floor(Number(this.rows) || 0));
+
+            this.style.setProperty('--_cols', this.minColWidth
+                ? `repeat(auto-fit, minmax(min(${this.minColWidth}, 100%), 1fr))`
+                : `repeat(${cols || 1}, minmax(0, 1fr))`);
+
+            if (rows > 0)
+            {
+                this.style.setProperty('--_rows', `repeat(${rows}, minmax(0, 1fr))`);
+            }
+            else
+            {
+                this.style.removeProperty('--_rows');
+            }
+        }
+
+        if (changed.has('mobileBreakpoint'))
+        {
+            this._checkWidth();
+        }
+    }
+
+    private _checkWidth()
+    {
+        this.collapsed = this.mobileBreakpoint > 0 && this.isConnected && this.clientWidth <= this.mobileBreakpoint;
     }
 
     render()
     {
-        return html`
-        <style>
-            @media (max-width: ${this.mobileBreakpoint}px) {
-                :host([type='grid']) {
-                    grid-template-columns: 1fr !important;
-                }
-
-                ::slotted(*) {
-                    grid-column: auto !important;
-                    grid-row: auto !important;
-                    transform: none !important;
-                    width: 100%;
-                }
-            }
-        </style>
-        <slot @slotchange=${this._handleSlotChange}></slot>`;
-    }
-
-    _handleSlotChange()
-    {
-        this._applyGridStyles();
-        this._updateObservers();
-    }
-
-    _updateObservers()
-    {
-        this._observer.disconnect();
-        this._observer.observe(this, {
-            subtree: true,
-            attributes: true,
-            attributeFilter: ['cols', 'rows', 'type', 'subcols', 'subrows']
-        });
-    }
-
-    _applyGridStyles()
-    {
-        const assigned = this._assignedElements ?? [];
-
-        if (this.type !== 'grid')
-        {
-            this.style.removeProperty('--cols');
-            this.style.removeProperty('--rows');
-
-            assigned.forEach((el) =>
-            {
-                el.style.removeProperty('grid-column');
-                el.style.removeProperty('grid-row');
-            });
-            return;
-        }
-
-        const cols = Number(this.cols);
-        const rows = Number(this.rows);
-        const safeCols = Number.isFinite(cols) && cols > 0 ? cols : 1;
-        const safeRows = Number.isFinite(rows) && rows > 0 ? rows : 1;
-
-        this.style.setProperty('--cols', `${safeCols}`);
-        this.style.setProperty('--rows', `${safeRows}`);
-
-        assigned.forEach((el) =>
-        {
-            const subcols = Number(el.getAttribute('subcols'));
-            const subrows = Number(el.getAttribute('subrows'));
-
-            el.style.gridColumn = Number.isInteger(subcols) && subcols > 0 ? `span ${subcols}` : '';
-            el.style.gridRow = Number.isInteger(subrows) && subrows > 0 ? `span ${subrows}` : '';
-        });
-    }
-
-    updated(changedProperties: any)
-    {
-        super.updated(changedProperties);
-        this._applyGridStyles();
-        this._updateObservers();
+        return html`<slot></slot>`;
     }
 
     static styles = [css`
-
-        :host([type='stack']) 
+        :host
         {
             display: flex;
             flex-direction: column;
+            box-sizing: border-box;
+            min-width: 0;
         }
 
-        :host([type='group']) {
-            display: flex;
+        :host([hidden])
+        {
+            display: none;
+        }
+
+        :host([type="group"])
+        {
             flex-direction: row;
             flex-wrap: wrap;
         }
 
-        :host([type='grid']) {
-            display: grid;
-            grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
-            grid-template-rows: repeat(var(--rows, 1), minmax(0, 1fr));
-        }
-
-        :host([type='grid']) ::slotted(*) {
-            width: 100%;
-            height: 100%;
-        }
-
-        :host([gap='s']) {
-            gap: var(--onyks-spacing-sm);
-        }
-
-        :host([gap='m']) {
-            gap: var(--onyks-spacing-md);
-        }
-
-        :host([gap='l']) {
-            gap: var(--onyks-spacing-lg);
-        }
-
-        :host([gap='xl']) {
-            gap: var(--onyks-spacing-xl);
-        }
-
-        :host([padding='s']) {
-            padding: var(--onyks-spacing-sm);
-        }
-
-        :host([padding='m']) {
-            padding: var(--onyks-spacing-md);
-        }
-
-        :host([padding='l']) {
-            padding: var(--onyks-spacing-lg);
-        }
-
-        :host([padding='xl']) {
-            padding: var(--onyks-spacing-xl);
-        }
-
-        :host([align='center']) {
-            align-items: center;
-        }
-
-        :host([align='end']) {
-            align-items: flex-end;
-        }
-
-        :host([justify='between']) {
-            justify-content: space-between;
-        }
-
-        :host([justify='center']) {
-            justify-content: center;
-        }
-
-        :host([justify='end']) {
-            justify-content: flex-end;
-        }
-
-        ::slotted(*) 
+        :host([type="group"][nowrap])
         {
-            text-align: initial;
-            box-sizing: border-box;
+            flex-wrap: nowrap;
         }
 
-        
-    `, OnyksStyles.scroll(':host')];
+        :host([type="grid"])
+        {
+            display: grid;
+            grid-template-columns: var(--_cols, minmax(0, 1fr));
+            grid-template-rows: var(--_rows, none);
+        }
+
+        :host([gap="none"]) { gap: 0; }
+        :host([gap="s"]) { gap: var(--onyks-spacing-sm, 8px); }
+        :host([gap="m"]) { gap: var(--onyks-spacing-md, 16px); }
+        :host([gap="l"]) { gap: var(--onyks-spacing-lg, 24px); }
+        :host([gap="xl"]) { gap: var(--onyks-spacing-xl, 32px); }
+
+        :host([padding="none"]) { padding: 0; }
+        :host([padding="s"]) { padding: var(--onyks-spacing-sm, 8px); }
+        :host([padding="m"]) { padding: var(--onyks-spacing-md, 16px); }
+        :host([padding="l"]) { padding: var(--onyks-spacing-lg, 24px); }
+        :host([padding="xl"]) { padding: var(--onyks-spacing-xl, 32px); }
+
+        :host([align="start"]) { align-items: flex-start; }
+        :host([align="center"]) { align-items: center; }
+        :host([align="end"]) { align-items: flex-end; }
+        :host([align="stretch"]) { align-items: stretch; }
+        :host([align="baseline"]) { align-items: baseline; }
+
+        :host([justify="start"]) { justify-content: flex-start; }
+        :host([justify="center"]) { justify-content: center; }
+        :host([justify="end"]) { justify-content: flex-end; }
+        :host([justify="between"]) { justify-content: space-between; }
+        :host([justify="around"]) { justify-content: space-around; }
+        :host([justify="evenly"]) { justify-content: space-evenly; }
+
+        ::slotted(*)
+        {
+            box-sizing: border-box;
+            min-width: 0;
+        }
+
+        :host([collapsed][type="grid"])
+        {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-rows: none;
+        }
+
+        :host([collapsed][type="group"])
+        {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    `, css`${spanRules}`, css`
+        :host([collapsed][type="grid"]) ::slotted(*)
+        {
+            grid-column: auto;
+            grid-row: auto;
+        }
+    `];
 }
 
 declare global
