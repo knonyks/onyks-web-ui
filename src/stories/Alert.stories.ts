@@ -1,191 +1,146 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { OnyksSchemas } from '../utils/schemas';
+import type { OnyksAlert } from '../components/alert';
 
-const meta: Meta =
-    {
-        title: 'ONYKS WebUI/Alert',
-        component: 'onyks-alert',
-        tags: ['autodocs'],
+type AlertArgs = {
+    text: string;
+    heading: string;
+    type: string;
+    variant: string;
+    size: string;
+    closable: boolean;
+    onClose: (e: Event) => void;
+};
 
-        render: (args) => html`<onyks-alert type=${args.type} size=${args.size} ?closable="${args.closable}" @close=${console.log}>${args.text}</onyks-alert>`,
+const attrs = (a: AlertArgs) => [
+    `type="${a.type}"`,
+    a.variant !== 'soft' ? `variant="${a.variant}"` : '',
+    a.size !== 'm' ? `size="${a.size}"` : '',
+    a.heading ? `heading="${a.heading}"` : '',
+    a.closable ? 'closable' : ''
+].filter(Boolean).join(' ');
 
-        argTypes:
-    {
-        type:
-      {
-          description: 'Defines the alert variant and its color/icon styling.',
-          control:
-        {
-            type: 'select'
-        },
-          options: ['info', 'warning', 'error', 'success'],
-          table:
-        {
-            category: 'properties',
-            type: { summary: '"info" | "warning" | "error" | "success"' }
-        }
-      },
-        size:
-      {
-          description: 'Sets the alert size and spacing.',
-          control:
-        {
-            type: 'select'
-        },
-          options: ['s', 'm', 'l', 'xl'],
-          table:
-        {
-            category: 'properties',
-            type: { summary: '"s" | "m" | "l" | "xl"' }
-        }
-      },
-        closable:
-      {
-          description: 'Displays the close button and enables dismissing the alert.',
-          control:
-        {
-            type: 'boolean'
-        },
-          table:
-        {
-            category: 'properties',
-            type: { summary: 'boolean' }
-        }
-      },
-        text:
-      {
-          description: 'The alert content displayed inside the component.',
-          control: { type: 'text' },
-          table:
-        {
-            category: 'slot'
-        }
-      },
-        'close':
-      {
-          description: 'Triggered when the user clicks the close button.',
-          table:
-        {
-            category: 'event',
-            type: { summary: 'null' }
-        }
-      }
+const meta: Meta<AlertArgs> = {
+    title: 'ONYKS WebUI/Alert',
+    component: 'onyks-alert',
+    tags: ['autodocs'],
+    render: (a) => html`
+        <onyks-alert
+            type=${a.type}
+            variant=${a.variant}
+            size=${a.size}
+            heading=${a.heading || nothing}
+            ?closable=${a.closable}
+            @close=${a.onClose}
+        >${a.text}</onyks-alert>
+    `,
+    argTypes: {
+        text: { description: 'The message (default slot).', control: 'text', table: { category: 'slots' } },
+        heading: { description: 'Bold first line. Use the `heading` slot for rich content.', control: 'text', table: { category: 'properties' } },
+        type: { description: '`info`, `success`, `warning` or `error`. Errors and warnings are announced to screen readers immediately (`role="alert"`), the others politely (`role="status"`).', control: { type: 'inline-radio' }, options: ['info', 'success', 'warning', 'error'], table: { category: 'properties' } },
+        variant: { description: '`soft` (tinted, default), `solid` (filled) or `outline`.', control: { type: 'inline-radio' }, options: ['soft', 'solid', 'outline'], table: { category: 'properties' } },
+        size: { control: { type: 'select' }, options: OnyksSchemas.size, table: { category: 'properties' } },
+        closable: { description: 'Shows a close button. Clicking it hides the alert unless `close` is prevented.', control: 'boolean', table: { category: 'properties' } },
+        onClose: { name: 'close', description: 'The close button was clicked. Cancelable.', table: { category: 'events' } }
     },
-        parameters:
-    {
-        docs:
-      {
-          source:
-        {
-            transform: (_originalCode: string, storyContext: any) =>
-            {
-                const { args } = storyContext;
-                return `
-            <script>
-              let my_alert = document.querySelector('onyks-alert');
-              my_alert.addEventListener("close", console.log)
-            </script>
-            
-            <onyks-alert type="${args.type}" size="${args.size}"${args.closable ? ' closable' : ''}>${args.text}</onyks-alert>`;
-            }
-        }
-      }
-    }
-    };
-
-export default meta;
-type Story = StoryObj;
-
-export const Info: Story = {
     args: {
+        text: 'Your profile has been updated.',
+        heading: '',
         type: 'info',
+        variant: 'soft',
         size: 'm',
         closable: false,
-        text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam \
-    hendrerit a orci sit amet molestie. Suspendisse mollis ullamcorper mauris.'
+        onClose: fn()
+    },
+    parameters: {
+        docs: {
+            description: {
+                component: 'A message box for feedback. Slots: default (message), `heading`, `icon` (custom icon) and `actions` (buttons under the message). Use `icon="none"` to hide the icon.'
+            },
+            source: {
+                transform: (_code: string, ctx: { args: AlertArgs }) => `<onyks-alert ${attrs(ctx.args)}>${ctx.args.text}</onyks-alert>`
+            }
+        }
     }
+};
+
+export default meta;
+type Story = StoryObj<AlertArgs>;
+
+export const Info: Story = {};
+
+export const Success: Story = {
+    args: { type: 'success', text: 'The file was uploaded successfully.' }
 };
 
 export const Warning: Story = {
-    args: {
-        ...Info.args,
-        type: 'warning'
-    }
+    args: { type: 'warning', text: 'Your session expires in 5 minutes.' }
 };
 
 export const Error: Story = {
-    args: {
-        ...Info.args,
-        type: 'error'
-    }
+    args: { type: 'error', text: 'We couldn\'t save your changes. Check your connection and try again.' }
 };
 
-export const Success: Story = {
-    args: {
-        ...Info.args,
-        type: 'success'
-    }
+export const AllTypes: Story = {
+    name: 'All types and variants',
+    parameters: {
+        controls: { include: ['size'] },
+        docs: { source: { code: ['<onyks-alert type="info">…</onyks-alert>', '<onyks-alert type="success" variant="solid">…</onyks-alert>', '<onyks-alert type="warning" variant="outline">…</onyks-alert>'].join('\n') } }
+    },
+    render: (a) => html`
+        <div style="display: grid; gap: 12px;">
+            ${['soft', 'solid', 'outline'].map((variant) => html`
+                <div style="display: grid; gap: 8px;">
+                    ${(['info', 'success', 'warning', 'error'] as const).map((type) => html`
+                        <onyks-alert type=${type} variant=${variant} size=${a.size}>${variant} · ${type}</onyks-alert>
+                    `)}
+                </div>
+            `)}
+        </div>
+    `
 };
 
-// export const CSSEdit: Story = {
-//   args: {
-//     ...Info.args,
-//     type: 'success',
-//   },
-//   render: (args) => html`
-//     <style>
-//       #custom-css::part(text)
-//       {
-//         color: red;
-//         text-align: justify;
-//       }
+export const WithHeadingAndActions: Story = {
+    name: 'With heading and actions',
+    args: { type: 'warning', heading: 'Unsaved changes', text: 'You have unsaved changes in 3 files. Save them before leaving this page.', closable: true },
+    parameters: {
+        docs: {
+            source: {
+                transform: (_code: string, ctx: { args: AlertArgs }) => [
+                    `<onyks-alert ${attrs(ctx.args)}>`,
+                    `    ${ctx.args.text}`,
+                    '    <onyks-button slot="actions" size="s" background="warning">Save all</onyks-button>',
+                    '    <onyks-button slot="actions" size="s" variant="solid" background="gray">Discard</onyks-button>',
+                    '</onyks-alert>'
+                ].join('\n')
+            }
+        }
+    },
+    render: (a) => html`
+        <onyks-alert type=${a.type} variant=${a.variant} size=${a.size} heading=${a.heading} ?closable=${a.closable} @close=${a.onClose}>
+            ${a.text}
+            <onyks-button slot="actions" size="s" background="warning">Save all</onyks-button>
+            <onyks-button slot="actions" size="s" variant="solid" background="gray">Discard</onyks-button>
+        </onyks-alert>
+    `
+};
 
-//       #custom-css::part(icon)::before
-//       {
-//         content: 'X';
-//         font-family: 'Arial';
-//         color: purple;
-//       }
-//     </style>
-//     <onyks-alert type=${args.type} size=${args.size} id="custom-css">${args.text}</onyks-alert>
-//   `,
-//     parameters:
-//     {
-//       docs:
-//       {
-//         description:
-//         {
-//           story: 'There is a possibility to edit the text element. For example we can \
-//           change the color of the text or text alignment. The text element is a child of the onyks-alert element. \
-//           Also we can edit the icon element. For example we can change the content of the icon or \
-//           change the color of the icon. \
-//           The icon element is a child of the onyks-alert element. The icon element has a ::before pseudo-element \
-//           ',
-//         },
-//         source:
-//         {
-//           transform: (_originalCode: string, storyContext: any) =>
-//           {
-//             const { args } = storyContext;
-//             return `
-// <style>
-//   onyks-alert::part(text)
-//   {
-//     color: red;
-//     text-align: justify;
-//   }
+export const Closable: Story = {
+    args: { closable: true, type: 'success', text: 'Settings saved.' },
+    play: async ({ canvasElement, args }) =>
+    {
+        const alert = canvasElement.querySelector('onyks-alert') as OnyksAlert;
+        const close = alert.shadowRoot!.querySelector('.close') as HTMLButtonElement;
+        await expect(close).toHaveAttribute('aria-label', 'Close');
 
-//   onyks-alert::part(icon)::before
-//   {
-//     content: 'X';
-//     font-family: 'Arial';
-//     color: purple;
-//   }
-// </style>
+        await userEvent.click(close);
+        await expect(args.onClose).toHaveBeenCalledTimes(1);
+        await waitFor(() => expect(alert.open).toBe(false));
+        await expect(getComputedStyle(alert).display).toBe('none');
 
-// <onyks-alert type="${args.type}" size="${args.size}">${args.text}</onyks-alert>`;
-//           }
-//         },
-//       }
-//     },
-// };
+        alert.show();
+        await waitFor(() => expect(getComputedStyle(alert).display).toBe('block'));
+    }
+};
