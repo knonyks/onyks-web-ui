@@ -1,7 +1,6 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
-import vue from '@vitejs/plugin-vue';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
@@ -14,7 +13,6 @@ export default defineConfig({
     host: true,
     proxy: {}
   },
-  appType: 'spa',
   build: {
     lib: {
       entry: 'src/index.ts',
@@ -29,14 +27,7 @@ export default defineConfig({
       }
     }
   },
-  plugins: [vue({
-    template: {
-      compilerOptions: {
-        isCustomElement: tag => tag.startsWith('onyks-'),
-        whitespace: 'preserve'
-      }
-    }
-  }), dts({
+  plugins: [dts({
     rollupTypes: true,
     tsconfigPath: './tsconfig.json'
   })],

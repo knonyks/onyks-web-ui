@@ -10,7 +10,7 @@ export class OnyksButton extends LitElement
     size = 'm';
     
     @property({ type: String, reflect: true }) 
-    background = 'red';
+    background = 'accent';
     
     @property({ type: String, reflect: true }) 
     type = 'button';

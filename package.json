@@ -16,9 +16,7 @@
     "dist"
   ],
   "scripts": {
-    "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview",
     "build:watch": "vite build --watch",
     "prepare": "npm run build",
     "storybook": "storybook dev -p 6006",
@@ -27,7 +25,6 @@
   "dependencies": {
     "@fontsource/inter": "^5.2.8",
     "@lit/context": "^1.1.6",
-    "@vitejs/plugin-vue": "^6.0.7",
     "bootstrap-icons": "^1.13.1",
     "lit": "^3.3.1",
     "prismjs": "^1.30.0"

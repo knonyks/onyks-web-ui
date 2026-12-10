@@ -18,7 +18,7 @@ This project is created by ONYKS Student Scientific Club from Warsaw University 
 
 The documentation with examples is available at this site: [https://knonyks.github.io/onyks-web-ui/](https://knonyks.github.io/onyks-web-ui/).
 
-The repository of the project is avaiable at this site: [https://github.com/knonyks/onyks-web-ui](https://github.com/knonyks/onyks-web-ui).
+The repository of the project is available at this site: [https://github.com/knonyks/onyks-web-ui](https://github.com/knonyks/onyks-web-ui).
 
 ## 📦 Installation
 
@@ -30,7 +30,7 @@ npm install https://github.com/knonyks/onyks-web-ui
 yarn add https://github.com/knonyks/onyks-web-ui
 ```
 
-Details about usage it in your project are in the documentation: [https://knonyks.github.io/onyks-web-ui/](/guides/content/editing-an-existing-page)
+Details about using it in your project are in the documentation: [https://knonyks.github.io/onyks-web-ui/](https://knonyks.github.io/onyks-web-ui/)
 
 ## Used software
 
