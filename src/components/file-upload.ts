@@ -1,11 +1,12 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state, query } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-file-upload')
 export class OnyksFileUpload extends LitElement 
 {
-    @property({ type: String, reflect: true }) size: 's' | 'm' | 'l' | 'xl' = 'm';
+    @property({ type: String, reflect: true }) size: OnyksSize = 'm';
     @property({ type: String, reflect: true }) radius: 's' | 'm' | 'l' | 'xl' = 'm';
     @property({ type: String, reflect: true }) padding: 's' | 'm' | 'l' | 'xl' = 'm';
 

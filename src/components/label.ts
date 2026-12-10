@@ -1,11 +1,12 @@
 import {LitElement, css, html} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-label')
 export class Onyks_Label extends LitElement 
 {
     @property({type: String, reflect: true})
-    size = "m"
+    size: OnyksSize = 'm';
 
     @property({type: String, reflect: true})
     for = ""

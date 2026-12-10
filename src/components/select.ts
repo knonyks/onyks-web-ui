@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-select')
 export class OnyksSelect extends LitElement 
@@ -8,7 +9,7 @@ export class OnyksSelect extends LitElement
     @property({ type: Boolean, reflect: true }) multiple = false;
     @property({ type: Boolean, reflect: true }) unselect = false;
     @property({ type: String, reflect: true }) select: 'true' | 'false' | boolean = 'true';
-    @property({ type: String, reflect: true }) size = 'm';
+    @property({ type: String, reflect: true }) size: OnyksSize = 'm';
     @property({ type: Number }) scrollThreshold = 0;
 
     private contentElement: HTMLElement | null = null;

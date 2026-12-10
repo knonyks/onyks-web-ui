@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-loading-bar')
 export class OnyksLoadingBar extends LitElement 
@@ -8,7 +9,7 @@ export class OnyksLoadingBar extends LitElement
     @property({ type: Number, reflect: true }) max = 100;
     @property({ type: Number, attribute: 'current-state', reflect: true }) currentState = 0;
     @property({ type: String, reflect: true }) background: 'red' | 'blue' | 'green' | 'yellow' | 'gray' = 'blue';
-    @property({ type: String, reflect: true }) size: 's' | 'm' | 'l' | 'xl' = 'm';
+    @property({ type: String, reflect: true }) size: OnyksSize = 'm';
     @property({ type: Boolean, reflect: true }) striped = false;
     @property({ type: Boolean, reflect: true }) animated = false;
     @property({ type: String, reflect: true }) radius: 's' | 'm' | 'l' | 'xl' = 'm';

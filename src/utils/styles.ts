@@ -413,6 +413,16 @@ export class OnyksSchemas
         'xl'
     ] as const
 
+    static textSize = [
+        's',
+        'm',
+        'l',
+        'xl',
+        '2xl',
+        '3xl',
+        '4xl'
+    ] as const
+
     static padding = 
     [
         's',

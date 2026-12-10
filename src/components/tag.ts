@@ -1,12 +1,14 @@
 import {LitElement, css, html} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
 import { OnyksStyles } from '../utils/styles'
+import { onyksIconChar, onyksIconStyle } from '../utils/icons';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-tag')
 export class OnyksTag extends LitElement 
 {
     @property({type: String, reflect: true})
-    size = "m"
+    size: OnyksSize = 'm';
 
     @property({type: Boolean, reflect: true})
     closable = false
@@ -24,27 +26,15 @@ export class OnyksTag extends LitElement
 
     render()
     {
+        const glyph = onyksIconChar(this.icon);
         return html`
-            <style>
-                .tag-icon::before 
-                {
-                    font-family: 'bootstrap-icons';
-                    content: "\\${this.icon}";
-                }
-            </style>
-            ${this.icon ? html`<span class="tag-icon" ></span>` : ''}
+            ${glyph ? html`<span class="tag-icon onyks-icon" part="icon" aria-hidden="true">${glyph}</span>` : ''}
             <span class="text"><slot></slot></span>
             ${this.closable ? html`<span class="close-icon" @click=${this.handleClose}></span>` : ''}
         `
     }
 
     static styles = [css`
-        .tag-icon::before
-        {
-            display: inline-block;
-            font-family: 'bootstrap-icons';
-        }
-
         .text
         {
             width: 100%;
@@ -80,7 +70,7 @@ export class OnyksTag extends LitElement
             gap: var(--onyks-spacing-sm);
             max-width: 300px;
         }
-    `, OnyksStyles.size(''), OnyksStyles.background()]
+    `, onyksIconStyle, OnyksStyles.size(''), OnyksStyles.background()]
 }
 
 declare global 

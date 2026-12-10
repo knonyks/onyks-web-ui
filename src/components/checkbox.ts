@@ -1,5 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-checkbox')
 export class OnyksCheckbox extends LitElement
@@ -11,7 +12,7 @@ export class OnyksCheckbox extends LitElement
     disabled = false;
     
     @property({ type: String, reflect: true }) 
-    size: 's' | 'm' | 'l' | 'xl' = 'm';
+    size: OnyksSize = 'm';
 
     static styles = css`
         :host 
@@ -116,7 +117,7 @@ export class OnyksCheckbox extends LitElement
 
     render() 
     {
-        return html`<input type="checkbox" .checked=${this.checked} ?disabled=${this.disabled} @change=${this._handleChange}/>`;
+        return html`<input type="checkbox" .checked=${this.checked} ?disabled=${this.disabled} @change=${this._handleChange} />`;
     }
 
     private _handleChange(e: Event) 

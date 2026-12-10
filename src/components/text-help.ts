@@ -1,12 +1,13 @@
 import {LitElement, css, html} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-text-help')
 export class Onyks_Text_Help extends LitElement
 {
     @property({type: String, reflect: true})
-    size = "M"
+    size: OnyksSize = 'm';
 
     @property({type: String, reflect: true})
     color = "purple"

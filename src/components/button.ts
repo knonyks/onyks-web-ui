@@ -1,13 +1,15 @@
-import { LitElement, css, html } from 'lit';
+import { LitElement, css, html, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import { onyksIconChar, onyksIconStyle } from '../utils/icons';
+import type { OnyksSize } from '../utils/types';
 
 
 @customElement('onyks-button')
 export class OnyksButton extends LitElement 
 {
     @property({ type: String, reflect: true }) 
-    size = 'm';
+    size: OnyksSize = 'm';
     
     @property({ type: String, reflect: true }) 
     background = 'accent';
@@ -27,37 +29,27 @@ export class OnyksButton extends LitElement
     @property({type: String, reflect: true}) 
     icon = ''
     
+    private renderIcon()
+    {
+        const glyph = onyksIconChar(this.icon);
+        return glyph ? html`<span class="onyks-icon" part="icon" aria-hidden="true">${glyph}</span>` : nothing;
+    }
+
     render()
     {
-        if(this.href) 
+        if(this.href)
         {
             return html`
-                <style>
-                    .icon::before 
-                    {
-                        font-family: 'bootstrap-icons';
-                        content: "\\${this.icon}";
-                    }
-                </style>
-
-                <a class="btn icon" href="${this.href}" aria-disabled="${this.disabled ? 'true' : 'false'}" tabindex="${this.disabled ? '-1' : '0'}">
-                    <slot></slot>
+                <a class="btn" href="${this.href}" aria-disabled="${this.disabled ? 'true' : 'false'}" tabindex="${this.disabled ? '-1' : '0'}">
+                    ${this.renderIcon()}<slot></slot>
                 </a>
             `;
-        } 
-        else 
+        }
+        else
         {
             return html`
-                <style>
-                    .icon::before 
-                    {
-                        font-family: 'bootstrap-icons';
-                        content: "\\${this.icon}";
-                    }
-                </style>
-
-                <button class="btn icon" type="${this.type}" ?disabled="${this.disabled}">
-                    <slot></slot>
+                <button class="btn" type="${this.type}" ?disabled="${this.disabled}">
+                    ${this.renderIcon()}<slot></slot>
                 </button>
             `;
         }
@@ -120,7 +112,7 @@ export class OnyksButton extends LitElement
             pointer-events: none;
             cursor: not-allowed;
         }
-    `, OnyksStyles.size('.btn'), OnyksStyles.background(' .btn')];
+    `, onyksIconStyle, OnyksStyles.size('.btn'), OnyksStyles.background(' .btn')];
 
     constructor() 
     {

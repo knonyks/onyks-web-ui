@@ -1,6 +1,7 @@
 import {LitElement, css, html, type PropertyValues} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-path-chain')
 export class OnyksPathChain extends LitElement 
@@ -44,7 +45,7 @@ export class OnyksPathChain extends LitElement
 @customElement('onyks-path')
 export class OnyksPath extends LitElement 
 {
-    @property({ type: String, reflect: true }) size = "m";
+    @property({ type: String, reflect: true }) size: OnyksSize = 'm';
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Array }) content: string[] = [];
 

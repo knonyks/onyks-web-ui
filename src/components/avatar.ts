@@ -2,12 +2,13 @@ import {LitElement, css, html} from 'lit'
 import {customElement} from 'lit/decorators.js'
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-avatar')
 export class OnyksAvatar extends LitElement
 {
     @property({type: String, reflect: true})
-    size = "m";
+    size: OnyksSize = 'm';
 
     @property({type: String, reflect: true})
     src = "";

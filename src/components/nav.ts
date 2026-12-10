@@ -2,12 +2,13 @@ import { LitElement, html, css, type PropertyValueMap, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { onyksStyleScrollbar, onyksStyleSize } from './_styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-nav')
 export class OnyksNav extends LitElement 
 {
   @property({ type: String, reflect: true }) 
-  size = 'm';
+  size: OnyksSize = 'm';
 
   @property({ type: Number, reflect: true, attribute: 'mobile-breakpoint' }) 
   mobileBreakPoint = 900;

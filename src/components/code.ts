@@ -9,6 +9,7 @@ import 'prismjs/plugins/line-numbers/prism-line-numbers.js';
 // Import stylów Prisma (możesz zmienić 'prism-tomorrow' na inny motyw)
 import prismTheme from 'prismjs/themes/prism-tomorrow.css?inline';
 import prismLineNumbersTheme from 'prismjs/plugins/line-numbers/prism-line-numbers.css?inline';
+import type { OnyksSize } from '../utils/types';
 
 
 // UWAGA: Prism domyślnie ładuje tylko podstawowe języki (HTML, JS, CSS). 
@@ -23,7 +24,7 @@ export class Onyks_Code_Block extends LitElement {
 
     @property({ type: String }) language = 'html';
     @property({ type: String }) title = '';
-    @property({ type: String }) size = 'm';
+    @property({ type: String }) size: OnyksSize = 'm';
     @property({ type: String }) file = '';
     @property({ type: String }) content = ''; 
 

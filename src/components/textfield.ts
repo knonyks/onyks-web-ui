@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import type { OnyksSize } from '../utils/types';
 
 export interface TextfieldOption {
     label: string;
@@ -16,7 +17,7 @@ export class Onyks_Textfield extends LitElement
     };
 
     @property({ type: String, reflect: true }) 
-    size = "m";
+    size: OnyksSize = 'm';
 
     @property({ type: String, reflect: true }) 
     placeholder = "";

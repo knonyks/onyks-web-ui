@@ -2,8 +2,10 @@ import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import { live } from 'lit/directives/live.js';
+import type { OnyksSize } from '../utils/types';
 
-export type TableSize = 's' | 'm' | 'l' | 'xl';
+/** @deprecated Use `OnyksSize`. */
+export type TableSize = OnyksSize;
 export type TableRow = Record<string, any>;
 
 export interface TableColumn {
@@ -288,9 +290,9 @@ export class Onyks_Table extends LitElement {
             font-family: var(--onyks-font);
             color: var(--onyks-on-surface-1);
         }
-        :host([size='s']) { --_cell-font: var(--onyks-size-sm); --_header-font: calc(var(--onyks-size-sm) * 0.85); }
-        :host([size='l']) { --_cell-font: var(--onyks-size-lg); --_header-font: var(--onyks-size-md); }
-        :host([size='xl']) { --_cell-font: var(--onyks-size-xl); --_header-font: var(--onyks-size-lg); }
+        :host([size="s"]) { --_cell-font: var(--onyks-size-sm); --_header-font: calc(var(--onyks-size-sm) * 0.85); }
+        :host([size="l"]) { --_cell-font: var(--onyks-size-lg); --_header-font: var(--onyks-size-md); }
+        :host([size="xl"]) { --_cell-font: var(--onyks-size-xl); --_header-font: var(--onyks-size-lg); }
 
         .scroll {
             width: 100%;
@@ -483,10 +485,10 @@ export class Onyks_Col extends LitElement {
             padding-right: var(--onyks-spacing-md);
         }
 
-        :host([size='s']) { font-size: var(--onyks-size-sm); }
-        :host([size='m']) { font-size: var(--onyks-size-md); }
-        :host([size='l']) { font-size: var(--onyks-size-lg); }
-        :host([size='xl']) { font-size: var(--onyks-size-xl); }
+        :host([size="s"]) { font-size: var(--onyks-size-sm); }
+        :host([size="m"]) { font-size: var(--onyks-size-md); }
+        :host([size="l"]) { font-size: var(--onyks-size-lg); }
+        :host([size="xl"]) { font-size: var(--onyks-size-xl); }
         :host([header]) {
             color: var(--onyks-accent);
             font-weight: bold;
@@ -499,10 +501,10 @@ export class Onyks_Col extends LitElement {
         :host([header]:first-of-type) { border-top-left-radius: var(--onyks-radius-lg); }
         :host([header]:last-of-type) { border-top-right-radius: var(--onyks-radius-lg); }
 
-        :host([header][size='s']) { font-size: calc(var(--onyks-size-sm) * 0.85); }
-        :host([header][size='m']) { font-size: var(--onyks-size-sm); }
-        :host([header][size='l']) { font-size: var(--onyks-size-md); }
-        :host([header][size='xl']) { font-size: var(--onyks-size-lg); }
+        :host([header][size="s"]) { font-size: calc(var(--onyks-size-sm) * 0.85); }
+        :host([header][size="m"]) { font-size: var(--onyks-size-sm); }
+        :host([header][size="l"]) { font-size: var(--onyks-size-md); }
+        :host([header][size="xl"]) { font-size: var(--onyks-size-lg); }
 
         onyks-checkbox {
             display: inline-flex;

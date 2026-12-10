@@ -1,6 +1,7 @@
 import {LitElement, css, html} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
 import { onyksStyleSize } from './_styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-pagination-nav')
 export class OnyksPaginationNav extends LitElement 
@@ -8,7 +9,7 @@ export class OnyksPaginationNav extends LitElement
     @property({type: Number, reflect: true, attribute: 'max-index'}) maxIndex = 10;
     @property({type: Number, reflect: true}) index = 1;
     @property({type: Number, reflect: true, attribute: 'max-view'}) maxView = 5;
-    @property({type: Number, reflect: true}) size = "m";
+    @property({type: String, reflect: true}) size: OnyksSize = 'm';
 
     willUpdate(changedProperties: any) 
     {

@@ -132,7 +132,7 @@ const meta: Meta =
           transform: (_originalCode: string, storyContext: any) => 
           {
             const { args } = storyContext;
-            return `<onyks-button size="${args.size}" ${args.icon? 'icon="' + args.icon + '"': ''} type="${args.type}" background="${args.background}" href="${args.href}"${args.disabled? ' disabled': ''}${args.animated? ' animated': ''}>${args.text}</onyks-alert>`;
+            return `<onyks-button size="${args.size}" ${args.icon? 'icon="' + args.icon + '"': ''} type="${args.type}" background="${args.background}" href="${args.href}"${args.disabled? ' disabled': ''}${args.animated? ' animated': ''}>${args.text}</onyks-button>`;
           }
         },
       }

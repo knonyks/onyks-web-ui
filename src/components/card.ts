@@ -1,6 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize, OnyksTextSize } from '../utils/types';
 
 @customElement('onyks-card')
 export class OnyksCard extends LitElement 
@@ -9,10 +10,10 @@ export class OnyksCard extends LitElement
     title = "";
 
     @property({ type: String, reflect: true }) 
-    size = 'm';
+    size: OnyksSize = 'm';
 
     @property({ type: String, attribute: 'title-size', reflect: true }) 
-    titleSize = "m";
+    titleSize: OnyksTextSize = 'm';
         
     @property({ type: String, attribute: 'padding', reflect: true })
     padding = 'm'

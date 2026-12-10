@@ -1,5 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-textarea')
 export class Onyks_Textarea extends LitElement {
@@ -18,7 +19,7 @@ export class Onyks_Textarea extends LitElement {
     @property({ type: Boolean, reflect: true }) readonly = false;
     @property({ type: Boolean, reflect: true }) required = false;
     @property({ type: Boolean, reflect: true }) error = false;
-    @property({ type: String, reflect: true }) size: 's' | 'm' | 'l' | 'xl' = 's';
+    @property({ type: String, reflect: true }) size: OnyksSize = 's';
     
     @property({ type: Number, reflect: true }) minlength?: number;
     @property({ type: Number, reflect: true }) maxlength?: number;

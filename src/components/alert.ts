@@ -1,12 +1,13 @@
 import {LitElement, css, html} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-alert')
 export class OnyksAlert extends LitElement 
 {
     @property({type: String, reflect: true})
-    size = 'm';
+    size: OnyksSize = 'm';
 
     @property({type: String, reflect: true})
     type = 'info';

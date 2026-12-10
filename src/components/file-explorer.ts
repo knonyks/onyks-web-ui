@@ -1,6 +1,8 @@
 import { LitElement, html, css, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import { onyksIconChar, onyksIconStyle } from '../utils/icons';
+import type { OnyksSize } from '../utils/types';
 
 export interface OnyksItem 
 {
@@ -19,7 +21,7 @@ export interface OnyksItemType
 export class OnyksFileExplorer extends LitElement 
 {
   @property({ type: String, reflect: true }) 
-  size = "m";
+  size: OnyksSize = 'm';
 
   @property({ type: Boolean, reflect: true })
   multiple = false;
@@ -101,13 +103,14 @@ export class OnyksFileExplorer extends LitElement
       justify-content: center;
       margin-right: 10px;
       line-height: 1;
+      font-size: 1.2em;
     }
 
     .name 
     {
       line-height: 1.2; 
     }
-  `, OnyksStyles.size('.alert'), OnyksStyles.scroll('.explorer') ,OnyksStyles.size('.item')];
+  `, onyksIconStyle, OnyksStyles.size('.alert'), OnyksStyles.scroll('.explorer') ,OnyksStyles.size('.item')];
   
   getSelectedItems(): OnyksItem[] 
   {
@@ -175,23 +178,9 @@ export class OnyksFileExplorer extends LitElement
       return html`<div class="alert" style="padding: var(--onyks-spacing-md); color: var(--onyks-on-surface-1);">${this.emptyAlert}</div>`;
     }
 
-    let itemsTypesStyles = ''
-    this.types.forEach(element => 
-    {
-      itemsTypesStyles += `
-        .icon.${element.type}::before 
-        {
-          content: "\\${element.icon}";
-          font-family: "bootstrap-icons";
-          font-size: 1.2em;
-        }
-      `;
-    });
+    const icons = new Map(this.types.map((t) => [t.type, onyksIconChar(t.icon)]));
 
     return html`
-      <style>
-        ${itemsTypesStyles}
-      </style>
       <div class="explorer">
         ${this.content.map(
           (item) => html`
@@ -200,7 +189,7 @@ export class OnyksFileExplorer extends LitElement
               @click=${() => this.handleItemClick(item)}
               @dblclick=${() => this.handleItemDblClick(item)}
             >
-              <span class="icon ${item.type}"></span>
+              <span class="icon onyks-icon" part="icon" aria-hidden="true">${icons.get(item.type) ?? ''}</span>
               <span class="name">${item.name}</span>
             </div>
           `

@@ -1,5 +1,6 @@
 import { LitElement, css, html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import type { OnyksSize } from '../utils/types';
 
 const months: string[] = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const weekdays: string[] = ['S','M','T','W','T','F','S']
@@ -14,7 +15,7 @@ const options: Intl.DateTimeFormatOptions = {
 export class Onyks_Calendar extends LitElement {
 
     @property({ type: String, reflect: true }) value = "";
-    @property({ type: String, reflect: true }) size: 's' | 'm' | 'l' | 'xl' = 'l';
+    @property({ type: String, reflect: true }) size: OnyksSize = 'l';
     @property({ type: String, reflect: true }) min = "";
     @property({ type: String, reflect: true }) max = "";
     @state() private _visibleMonth = 0;

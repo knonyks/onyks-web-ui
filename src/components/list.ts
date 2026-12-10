@@ -1,12 +1,13 @@
 import {LitElement, css, html} from 'lit'
 import {customElement, property} from 'lit/decorators.js'
 import { style_scrollbar, style_size } from './_styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-list-element')
 export class Onyks_List_Element extends LitElement 
 {
     @property({type: String, reflect: true})
-    size = "m";
+    size: OnyksSize = 'm';
 
     @property({type: Boolean, reflect: true})
     marked = false;

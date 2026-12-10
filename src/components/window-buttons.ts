@@ -2,6 +2,7 @@ import {LitElement, css, html} from 'lit'
 import {customElement} from 'lit/decorators.js'
 import { property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize } from '../utils/types';
 
 @customElement('onyks-window-bar-button')
 export class OnyksWindowBarButton extends LitElement 
@@ -10,7 +11,7 @@ export class OnyksWindowBarButton extends LitElement
     type = "close"
 
     @property({type: String, reflect: true})
-    size = "xl"
+    size: OnyksSize = 'xl';
 
     @property({type: Boolean, reflect: true})
     disabled = false
@@ -49,7 +50,7 @@ export class OnyksWindowBarButton extends LitElement
 export class OnyksWindowBar extends LitElement 
 {
     @property({type: String, reflect: true})
-    size = "m"
+    size: OnyksSize = 'm';
 
     @property({type: Boolean, reflect: true})
     radius = false

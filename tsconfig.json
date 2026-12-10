@@ -24,7 +24,21 @@
     "noUncheckedSideEffectImports": true,
     "declaration": true,
     "emitDeclarationOnly": true, 
-    "outDir": "./dist"
+    "outDir": "./dist",
+
+    /* Lit template checks (used by lit-analyzer CLI and the lit-plugin VS Code extension) */
+    "plugins": [
+      {
+        "name": "ts-lit-plugin",
+        "strict": true,
+        "rules": {
+          "no-incompatible-type-binding": "warning",
+          "no-nullable-attribute-binding": "warning",
+          "no-missing-import": "warning",
+          "no-invalid-css": "off"
+        }
+      }
+    ]
   },
   "include": ["src"]
 }

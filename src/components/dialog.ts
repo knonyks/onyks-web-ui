@@ -2,6 +2,7 @@ import { LitElement, html, css } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import '../onyks-web-ui.css'
 import { OnyksStyles } from '../utils/styles';
+import type { OnyksSize, OnyksTextSize } from '../utils/types';
 
 @customElement('onyks-dialog')
 export class OnyksDialog extends LitElement 
@@ -28,10 +29,10 @@ export class OnyksDialog extends LitElement
     noTitle = false;
 
     @property({type: String, reflect: true, attribute: 'size'})
-    size = 'xl'
+    size: OnyksSize = 'xl';
 
     @property({type: String, reflect: true, attribute: 'title-size'})
-    titleSize = 'xl'
+    titleSize: OnyksTextSize = 'xl';
 
     private _shakeTimeout: number | undefined;
 
