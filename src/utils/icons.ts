@@ -2,30 +2,39 @@ import { css } from 'lit';
 
 const CODE_POINT = /^(?:\\|U\+|0x)?([0-9a-f]{1,6})$/i;
 
-export function onyksIconChar(code: string | null | undefined): string
+export class OnyksIcons
 {
-    const match = CODE_POINT.exec((code ?? '').trim());
-
-    if (!match)
+    static char = (code: string | null | undefined): string =>
     {
-        return '';
-    }
+        const match = CODE_POINT.exec((code ?? '').trim());
 
-    const value = parseInt(match[1], 16);
+        if (!match)
+        {
+            return '';
+        }
 
-    return value <= 0x10ffff ? String.fromCodePoint(value) : '';
+        const value = parseInt(match[1], 16);
+
+        return value <= 0x10ffff ? String.fromCodePoint(value) : '';
+    };
+
+    static style = css`
+        .onyks-icon
+        {
+            font-family: 'bootstrap-icons';
+            font-style: normal;
+            font-weight: normal;
+            font-variant: normal;
+            text-transform: none;
+            line-height: 1;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+    `;
 }
 
-export const onyksIconStyle = css`
-    .onyks-icon
-    {
-        font-family: 'bootstrap-icons';
-        font-style: normal;
-        font-weight: normal;
-        font-variant: normal;
-        text-transform: none;
-        line-height: 1;
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-    }
-`;
+/** @deprecated Use `OnyksIcons.char()`. */
+export const onyksIconChar = OnyksIcons.char;
+
+/** @deprecated Use `OnyksIcons.style`. */
+export const onyksIconStyle = OnyksIcons.style;

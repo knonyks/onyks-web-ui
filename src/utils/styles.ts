@@ -176,6 +176,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-red);
             color: var(--onyks-on-red);
+            --onyks-bg-color: var(--onyks-red);
+            --onyks-on-bg-color: var(--onyks-on-red);
             --background-shadow: hsl(from var(--onyks-red, #999) h s 30%);
         }
 
@@ -183,6 +185,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-blue);
             color: var(--onyks-on-blue);
+            --onyks-bg-color: var(--onyks-blue);
+            --onyks-on-bg-color: var(--onyks-on-blue);
             --background-shadow: hsl(from var(--onyks-blue, #999) h s 30%);
         }
 
@@ -190,6 +194,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-green);
             color: var(--onyks-on-green);
+            --onyks-bg-color: var(--onyks-green);
+            --onyks-on-bg-color: var(--onyks-on-green);
             --background-shadow: hsl(from var(--onyks-green, #999) h s 30%);
         }
 
@@ -197,6 +203,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-yellow);
             color: var(--onyks-on-yellow);
+            --onyks-bg-color: var(--onyks-yellow);
+            --onyks-on-bg-color: var(--onyks-on-yellow);
             --background-shadow: hsl(from var(--onyks-yellow, #999) h s 30%);
         }
 
@@ -204,6 +212,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-gray);
             color: var(--onyks-on-gray);
+            --onyks-bg-color: var(--onyks-gray);
+            --onyks-on-bg-color: var(--onyks-on-gray);
             --background-shadow: hsl(from var(--onyks-gray, #999) h s 30%);
         }
         
@@ -211,6 +221,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-purple);
             color: var(--onyks-on-purple);
+            --onyks-bg-color: var(--onyks-purple);
+            --onyks-on-bg-color: var(--onyks-on-purple);
             --background-shadow: hsl(from var(--onyks-purple, #999) h s 30%);
         }
 
@@ -218,6 +230,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-orange);
             color: var(--onyks-on-orange);
+            --onyks-bg-color: var(--onyks-orange);
+            --onyks-on-bg-color: var(--onyks-on-orange);
             --background-shadow: hsl(from var(--onyks-orange, #999) h s 30%);
         }
 
@@ -225,6 +239,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-pink);
             color: var(--onyks-on-pink);
+            --onyks-bg-color: var(--onyks-pink);
+            --onyks-on-bg-color: var(--onyks-on-pink);
             --background-shadow: hsl(from var(--onyks-pink, #999) h s 30%);
         }
 
@@ -232,6 +248,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-cyan);
             color: var(--onyks-on-cyan);
+            --onyks-bg-color: var(--onyks-cyan);
+            --onyks-on-bg-color: var(--onyks-on-cyan);
             --background-shadow: hsl(from var(--onyks-cyan, #999) h s 30%);
         }
 
@@ -239,6 +257,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-teal);
             color: var(--onyks-on-teal);
+            --onyks-bg-color: var(--onyks-teal);
+            --onyks-on-bg-color: var(--onyks-on-teal);
             --background-shadow: hsl(from var(--onyks-teal, #999) h s 30%);
         }
 
@@ -246,6 +266,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-indigo);
             color: var(--onyks-on-indigo);
+            --onyks-bg-color: var(--onyks-indigo);
+            --onyks-on-bg-color: var(--onyks-on-indigo);
             --background-shadow: hsl(from var(--onyks-indigo, #999) h s 30%);
         }
 
@@ -253,6 +275,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-lime);
             color: var(--onyks-on-lime);
+            --onyks-bg-color: var(--onyks-lime);
+            --onyks-on-bg-color: var(--onyks-on-lime);
             --background-shadow: hsl(from var(--onyks-lime, #999) h s 30%);
         }
 
@@ -260,6 +284,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-accent);
             color: var(--onyks-on-accent);
+            --onyks-bg-color: var(--onyks-accent);
+            --onyks-on-bg-color: var(--onyks-on-accent);
             --background-shadow: hsl(from var(--onyks-accent, #999) h s 30%);
         }
 
@@ -267,6 +293,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-error);
             color: var(--onyks-on-error);
+            --onyks-bg-color: var(--onyks-error);
+            --onyks-on-bg-color: var(--onyks-on-error);
             --background-shadow: hsl(from var(--onyks-error, #999) h s 30%);
         }
 
@@ -274,6 +302,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-warning);
             color: var(--onyks-on-warning);
+            --onyks-bg-color: var(--onyks-warning);
+            --onyks-on-bg-color: var(--onyks-on-warning);
             --background-shadow: hsl(from var(--onyks-warning, #999) h s 30%);
         }
 
@@ -281,6 +311,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-info);
             color: var(--onyks-on-info);
+            --onyks-bg-color: var(--onyks-info);
+            --onyks-on-bg-color: var(--onyks-on-info);
             --background-shadow: hsl(from var(--onyks-info, #999) h s 30%);
         }
 
@@ -288,6 +320,8 @@ export class OnyksStyles
         {
             background-color: var(--onyks-success);
             color: var(--onyks-on-success);
+            --onyks-bg-color: var(--onyks-success);
+            --onyks-on-bg-color: var(--onyks-on-success);
             --background-shadow: hsl(from var(--onyks-success, #999) h s 30%);
         }
         `;
@@ -384,88 +418,8 @@ export class OnyksStyles
     };
 }
 
-export class OnyksSchemas
-{
-    static background = [
-        'red',
-        'blue',
-        'green',
-        'yellow',
-        'gray',
-        'purple',
-        'orange',
-        'pink',
-        'cyan',
-        'teal',
-        'indigo',
-        'lime',
-        'accent',
-        'error',
-        'warning',
-        'info',
-        'success'
-    ] as const;
+/** @deprecated Use `OnyksStyles.size('.onyks-size')`. */
+export const onyksStyleSize = OnyksStyles.size('.onyks-size');
 
-    static size = [
-        's',
-        'm',
-        'l',
-        'xl'
-    ] as const;
-
-    static textSize = [
-        's',
-        'm',
-        'l',
-        'xl',
-        '2xl',
-        '3xl',
-        '4xl'
-    ] as const;
-
-    static padding =
-        [
-            's',
-            'm',
-            'l',
-            'xl'
-        ] as const;
-
-    static side =
-        [
-            'none',
-            'left',
-            'right',
-            'top',
-            'bottom'
-        ] as const;
-
-    static radius =
-        [
-            'none',
-            's',
-            'm',
-            'l',
-            'xl'
-        ] as const;
-
-    static color = [
-        'none',
-        'red',
-        'blue',
-        'green',
-        'yellow',
-        'gray',
-        'purple',
-        'orange',
-        'pink',
-        'cyan',
-        'teal',
-        'indigo',
-        'lime',
-        'error',
-        'warning',
-        'info',
-        'success'
-    ] as const;
-}
+/** @deprecated Use `OnyksStyles.scroll('.onyks-scrollbar')`. */
+export const onyksStyleScrollbar = OnyksStyles.scroll('.onyks-scrollbar');
