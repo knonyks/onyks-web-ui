@@ -5,6 +5,7 @@ export * from './components/alert.ts';
 export * from './components/avatar.ts';
 export * from './components/button.ts';
 export * from './components/checkbox.ts';
+export * from './components/code.ts';
 export * from './components/container.ts';
 export * from './components/dialog.ts';
 export * from './components/header.ts';

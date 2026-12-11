@@ -1,8 +1,12 @@
-import { LitElement, css, html } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { property } from 'lit/decorators.js';
-import { OnyksStyles } from '../utils/styles';
+import { LitElement, css, html, type PropertyValues } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import { OnyksIcons } from '../utils/icons';
 import type { OnyksSize } from '../utils/schemas';
+
+export type OnyksAvatarShape = 'circle' | 'square';
+
+const PERSON_ICON = 'F4DA';
+const looksLikeUrl = (value: string) => /[/.:]/.test(value);
 
 @customElement('onyks-avatar')
 export class OnyksAvatar extends LitElement
@@ -10,79 +14,103 @@ export class OnyksAvatar extends LitElement
     @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
 
-    @property({ type: String, reflect: true })
+    @property({ type: String })
     src = '';
 
+    @property({ type: String })
+    alt = '';
+
+    @property({ type: String })
+    emoji = '';
+
     @property({ type: String, reflect: true })
-    shape = 'circle';
+    shape: OnyksAvatarShape = 'circle';
+
+    @state()
+    private _failed = false;
+
+    protected willUpdate(changed: PropertyValues<this>)
+    {
+        if (changed.has('src'))
+        {
+            this._failed = false;
+        }
+    }
+
+    private get _image()
+    {
+        return this.src && looksLikeUrl(this.src) && !this._failed ? this.src : '';
+    }
+
+    private get _text()
+    {
+        return this.emoji || (this.src && !looksLikeUrl(this.src) ? this.src : '');
+    }
 
     render()
     {
-        return html`<span>${this.src}</span>`;
+        const image = this._image;
+        const text = this._text;
+
+        if (image)
+        {
+            return html`<img part="image" src=${image} alt=${this.alt} @error=${() => this._failed = true} />`;
+        }
+
+        return html`
+            <span part="fallback" class=${text ? 'text' : 'onyks-icon'} role="img" aria-label=${this.alt || text || 'avatar'}>
+                ${text || OnyksIcons.char(PERSON_ICON)}
+            </span>
+        `;
     }
 
     static styles = [css`
         :host
         {
-            display: flex;
-            padding: var(--onyks-spacing-md);
-            cursor: pointer;
-            user-select: none;
-            background-color: var(--onyks-surface-1);
-            border: 1px solid var(--onyks-surface-1-border);
-            transition: background-color 0.3s ease;
-            justify-content: center;
+            --_size: 3rem;
+
+            display: inline-flex;
+            flex: 0 0 auto;
             align-items: center;
-            width: 200px;
-            height: 200px;
+            justify-content: center;
+            width: var(--_size);
+            height: var(--_size);
+            box-sizing: border-box;
+            overflow: hidden;
+            border-radius: 50%;
+            background-color: var(--onyks-surface-1);
+            color: var(--onyks-on-surface-1);
+            border: 1px solid var(--onyks-surface-1-border);
+            font-size: calc(var(--_size) * 0.5);
+            line-height: 1;
             user-select: none;
-        }
-        
-        :host(:hover)
-        {
-            background-color: var(--onyks-surface-1-hover);
+            vertical-align: middle;
         }
 
-        :host([shape="circle"])
-        {
-            border-radius: 50%;
-        }
+        :host([size="s"]) { --_size: 2rem; }
+        :host([size="m"]) { --_size: 3rem; }
+        :host([size="l"]) { --_size: 4.5rem; }
+        :host([size="xl"]) { --_size: 7rem; }
 
         :host([shape="square"])
         {
-            border-radius: var(--onyks-spacing-sm);
+            border-radius: var(--onyks-radius-md, 8px);
         }
 
-        :host([size="s"])
+        img
         {
-            width: var(--onyks-size-sm);
-            height: var(--onyks-size-sm);
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
 
-        :host([size="m"])
+        .onyks-icon
         {
-            width: var(--onyks-size-md);
-            height: var(--onyks-size-md);
+            font-size: 0.85em;
+            opacity: 0.8;
         }
-
-        :host([size="l"])
-        {
-            width: var(--onyks-size-lg);
-            height: var(--onyks-size-lg);
-        }
-
-        :host([size="xl"])
-        {
-            width: var(--onyks-size-xl);
-            height: var(--onyks-size-xl);
-        }
-
-        :host([size="xl"])
-        {
-            width: var(--onyks-size-xl);
-            height: var(--onyks-size-xl);
-        }
-    `, OnyksStyles.size('span')];
+    `, OnyksIcons.style];
 }
 
 declare global

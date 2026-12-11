@@ -1,262 +1,497 @@
-import { LitElement, css, html } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { OnyksIcons } from '../utils/icons';
+import { OnyksStyles } from '../utils/styles';
 import type { OnyksSize } from '../utils/schemas';
 
-const months: string[] = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const weekdays: string[] = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const options: Intl.DateTimeFormatOptions = {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    timeZone: 'UTC'
+type Ymd = { y: number; m: number; d: number };
+
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+const parse = (value: string | null | undefined): Ymd | null =>
+{
+    const match = ISO_DATE.exec(value ?? '');
+
+    if (!match)
+    {
+        return null;
+    }
+
+    const y = Number(match[1]);
+    const m = Number(match[2]) - 1;
+    const d = Number(match[3]);
+    const check = new Date(Date.UTC(y, m, d));
+
+    return check.getUTCMonth() === m && check.getUTCDate() === d ? { y, m, d } : null;
 };
 
-@customElement('onyks-calendar')
-export class Onyks_Calendar extends LitElement
+const toIso = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+const toUtcDate = (p: Ymd) => new Date(Date.UTC(p.y, p.m, p.d));
+const daysInMonth = (y: number, m: number) => new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+
+const addDays = (iso: string, n: number) =>
 {
+    const p = parse(iso)!;
+    return toIso(p.y, p.m, p.d + n);
+};
 
-    @property({ type: String, reflect: true }) value = '';
-    @property({ type: String, reflect: true }) size: OnyksSize = 'l';
-    @property({ type: String, reflect: true }) min = '';
-    @property({ type: String, reflect: true }) max = '';
-    @state() private _visibleMonth = 0;
-    @state() private _visibleYear = 0;
+const addMonths = (iso: string, n: number) =>
+{
+    const p = parse(iso)!;
+    return toIso(p.y, p.m + n, Math.min(p.d, daysInMonth(p.y, p.m + n)));
+};
 
-    private _splitDate(date: string): void
+const today = () =>
+{
+    const now = new Date();
+    return toIso(now.getFullYear(), now.getMonth(), now.getDate());
+};
+
+type WeekInfoLocale = Intl.Locale & { getWeekInfo?: () => { firstDay: number }; weekInfo?: { firstDay: number } };
+
+@customElement('onyks-calendar')
+export class OnyksCalendar extends LitElement
+{
+    static formAssociated = true;
+
+    @property({ type: String })
+    value = '';
+
+    @property({ type: String, reflect: true })
+    min = '';
+
+    @property({ type: String, reflect: true })
+    max = '';
+
+    @property({ type: String, reflect: true })
+    size: OnyksSize = 'l';
+
+    @property({ type: String })
+    locale = '';
+
+    @property({ type: Number, attribute: 'first-day-of-week' })
+    firstDayOfWeek?: number;
+
+    @property({ type: String })
+    placeholder = 'Select date';
+
+    @property({ type: String, reflect: true })
+    name = '';
+
+    @property({ type: Boolean, reflect: true })
+    disabled = false;
+
+    @state()
+    private _focused = today();
+
+    @state()
+    private _formDisabled = false;
+
+    private _internals: ElementInternals;
+    private _moveFocus = false;
+
+    constructor()
     {
-        const splitDate = date.split('-');
-        this._visibleMonth = Number(splitDate[1]) - 1;
-        this._visibleYear = Number(splitDate[0]);
-        if (Number.isNaN(this._visibleMonth) || Number.isNaN(this._visibleYear))
+        super();
+        this._internals = this.attachInternals();
+    }
+
+    get focusedDate()
+    {
+        return this._focused;
+    }
+
+    showDate(date: string)
+    {
+        if (parse(date))
         {
-            const date = new Date();
-            this._visibleMonth = date.getMonth();
-            this._visibleYear = date.getFullYear();
+            this._focused = this._clamp(date);
         }
     }
 
-    private _daysInMonth(year: number, month: number): number
+    formResetCallback()
     {
-        return new Date(year, month + 1, 0).getDate();
+        this.value = this.getAttribute('value') ?? '';
     }
 
-    private _firstWeekday(year: number, month: number): number
+    formDisabledCallback(disabled: boolean)
     {
-        return new Date(year, month, 1).getDay();
+        this._formDisabled = disabled;
     }
 
-    protected willUpdate(changedProperties: any): void
+    protected willUpdate(changed: PropertyValues<this>)
     {
-        if (changedProperties.has('value'))
-            this._splitDate(this.value);
-    }
-
-    private _prevMonth()
-    {
-        this._visibleMonth --;
-        if (this._visibleMonth < 0)
+        if (changed.has('value') && parse(this.value))
         {
-            this._visibleMonth = 11;
-            this._visibleYear --;
+            this._focused = this.value;
+        }
+
+        if (changed.has('min') || changed.has('max') || changed.has('value'))
+        {
+            this._focused = this._clamp(this._focused);
         }
     }
 
-    private _isPrevDisabled(): boolean
+    protected updated(changed: PropertyValues<this>)
     {
-        return (this.min != '' && this._toDateString(this._visibleYear, this._visibleMonth, 1) <= this.min) ;
-    }
-
-    private _isNextDisabled(): boolean
-    {
-        return (this.max != '' && this._toDateString(this._visibleYear, this._visibleMonth, this._daysInMonth(this._visibleYear, this._visibleMonth)) >= this.max);
-    }
-
-    private _nextMonth()
-    {
-        this._visibleMonth ++;
-        if (this._visibleMonth > 11)
+        if (changed.has('value'))
         {
-            this._visibleMonth = 0;
-            this._visibleYear ++;
+            this._internals.setFormValue(parse(this.value) ? this.value : null);
+        }
+
+        if (this._moveFocus)
+        {
+            this._moveFocus = false;
+            this.shadowRoot!.querySelector<HTMLElement>('.day[tabindex="0"]')?.focus();
         }
     }
 
-    private _toDateString(year: number, month: number, day: number): string
+    private get _isDisabled()
     {
-        return `${String(year)}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        return this.disabled || this._formDisabled;
     }
 
-    private _selectedDay(day: number): void
+    private get _locale()
     {
-        this.value = this._toDateString(this._visibleYear, this._visibleMonth, day);
-        this.dispatchEvent(new CustomEvent('change',
+        const candidates = [this.locale, document.documentElement.lang, navigator.language, 'en-US'];
+        return candidates.find((l) =>
+        {
+            try
             {
-                detail: { value: this.value },
-                bubbles: true,
-                composed: true
-            }));
+                return !!l && Intl.DateTimeFormat.supportedLocalesOf(l).length > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        })!;
     }
 
-    private _isDisabled(data: string): boolean
+    private get _firstDay()
     {
-        if (this.min && data < this.min)
+        if (this.firstDayOfWeek !== undefined && this.firstDayOfWeek !== null && !Number.isNaN(this.firstDayOfWeek))
         {
-            return true;
+            return ((Math.trunc(this.firstDayOfWeek) % 7) + 7) % 7;
         }
-        if (this.max && data > this.max)
+
+        const locale = new Intl.Locale(this._locale) as WeekInfoLocale;
+        const info = locale.getWeekInfo?.() ?? locale.weekInfo;
+
+        if (info)
         {
-            return true;
+            return info.firstDay % 7;
         }
-        return false;
+
+        return locale.region === 'US' || locale.baseName === 'en' ? 0 : 1;
+    }
+
+    private _format(date: string, options: Intl.DateTimeFormatOptions)
+    {
+        return new Intl.DateTimeFormat(this._locale, { ...options, timeZone: 'UTC' }).format(toUtcDate(parse(date)!));
+    }
+
+    private _outOfRange(date: string)
+    {
+        return (!!parse(this.min) && date < this.min) || (!!parse(this.max) && date > this.max);
+    }
+
+    private _clamp(date: string)
+    {
+        if (parse(this.min) && date < this.min)
+        {
+            return this.min;
+        }
+
+        if (parse(this.max) && date > this.max)
+        {
+            return this.max;
+        }
+
+        return date;
+    }
+
+    private _showMonth(delta: number)
+    {
+        this._focused = this._clamp(addMonths(this._focused, delta));
+    }
+
+    private _select(date: string)
+    {
+        if (this._isDisabled || this._outOfRange(date))
+        {
+            return;
+        }
+
+        this._focused = date;
+
+        if (date === this.value)
+        {
+            return;
+        }
+
+        const previous = this.value;
+        this.value = date;
+
+        const allowed = this.dispatchEvent(new CustomEvent('change', {
+            detail: { value: date },
+            bubbles: true,
+            composed: true,
+            cancelable: true
+        }));
+
+        if (!allowed)
+        {
+            this.value = previous;
+        }
+    }
+
+    private _onKeyDown(e: KeyboardEvent)
+    {
+        const weekday = toUtcDate(parse(this._focused)!).getUTCDay();
+        const fromWeekStart = (weekday - this._firstDay + 7) % 7;
+
+        const moves: Record<string, () => string> = {
+            ArrowLeft: () => addDays(this._focused, -1),
+            ArrowRight: () => addDays(this._focused, 1),
+            ArrowUp: () => addDays(this._focused, -7),
+            ArrowDown: () => addDays(this._focused, 7),
+            Home: () => addDays(this._focused, -fromWeekStart),
+            End: () => addDays(this._focused, 6 - fromWeekStart),
+            PageUp: () => addMonths(this._focused, e.shiftKey ? -12 : -1),
+            PageDown: () => addMonths(this._focused, e.shiftKey ? 12 : 1)
+        };
+
+        const move = moves[e.key];
+
+        if (move)
+        {
+            e.preventDefault();
+            this._focused = this._clamp(move());
+            this._moveFocus = true;
+        }
     }
 
     render()
     {
-        const days = [];
-        const emptyDays = this._firstWeekday(this._visibleYear, this._visibleMonth);
-        const totalDays = this._daysInMonth(this._visibleYear, this._visibleMonth);
-        for (let i = 0; i < emptyDays; i++)
+        const visible = parse(this._focused)!;
+        const firstDay = this._firstDay;
+        const offset = (toUtcDate({ ...visible, d: 1 }).getUTCDay() - firstDay + 7) % 7;
+        const total = daysInMonth(visible.y, visible.m);
+        const cells = Math.ceil((offset + total) / 7) * 7;
+        const now = today();
+
+        const weeks: (string | null)[][] = [];
+
+        for (let i = 0; i < cells; i++)
         {
-            days.push(0);
-        }
-        for (let i = 0; i < totalDays; i++)
-        {
-            days.push(i + 1);
+            const day = i - offset + 1;
+            (weeks[Math.floor(i / 7)] ??= []).push(day >= 1 && day <= total ? toIso(visible.y, visible.m, day) : null);
         }
 
+        const weekdays = Array.from({ length: 7 }, (_, i) => toIso(2024, 0, 7 + ((firstDay + i) % 7)));
+        const firstOfMonth = toIso(visible.y, visible.m, 1);
+        const lastOfMonth = toIso(visible.y, visible.m, total);
+        const disabled = this._isDisabled;
+        const selected = parse(this.value) ? this.value : '';
+
         return html`
-            <div class = "label">${this.value === '' ? `Select Date` : `${new Date(this.value).toLocaleDateString('en-US', options)}`}</div>
-            <div class = "header">
-                <span>${months[this._visibleMonth]} ${this._visibleYear}</span>
-                <div>
-                    <button class=" btn prev" ?disabled=${this._isPrevDisabled()} @click="${() => this._prevMonth()}"></button>
-                    <button class= "btn next" ?disabled=${this._isNextDisabled()} @click="${() => this._nextMonth()}"></button>
-                </div>
+            <div class="label" part="label">
+                ${selected ? this._format(selected, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : this.placeholder}
             </div>
-            <div class = "grid">
-                ${weekdays.map(p => html`<div class = "weekday">${p}</div>`)}
-                ${days.map(p => html`
-                    ${p === 0 ? html`<div></div>` : html`<button class="btn ${this._toDateString(this._visibleYear, this._visibleMonth, p) === this.value ? 'active' : ''}" ?disabled=${this._isDisabled(this._toDateString(this._visibleYear, this._visibleMonth, p))} @click="${() => this._selectedDay(p)}">${p}</button>`}
+
+            <div class="header" part="header">
+                <span class="heading" id="heading" aria-live="polite">
+                    ${this._format(this._focused, { month: 'long', year: 'numeric' })}
+                </span>
+                <span class="nav-buttons">
+                    <button
+                        class="nav onyks-icon"
+                        part="nav-button"
+                        type="button"
+                        aria-label="Previous month"
+                        ?disabled=${disabled || (!!parse(this.min) && firstOfMonth <= this.min)}
+                        @click=${() => this._showMonth(-1)}
+                    >${OnyksIcons.char('F284')}</button>
+                    <button
+                        class="nav onyks-icon"
+                        part="nav-button"
+                        type="button"
+                        aria-label="Next month"
+                        ?disabled=${disabled || (!!parse(this.max) && lastOfMonth >= this.max)}
+                        @click=${() => this._showMonth(1)}
+                    >${OnyksIcons.char('F285')}</button>
+                </span>
+            </div>
+
+            <div class="grid" role="grid" aria-labelledby="heading" part="grid" @keydown=${this._onKeyDown}>
+                <div role="row">
+                    ${weekdays.map((d) => html`
+                        <span class="weekday" role="columnheader" aria-label=${this._format(d, { weekday: 'long' })}>
+                            ${this._format(d, { weekday: 'narrow' })}
+                        </span>
+                    `)}
+                </div>
+                ${weeks.map((week) => html`
+                    <div role="row">
+                        ${week.map((date) => date === null
+                            ? html`<span role="gridcell"></span>`
+                            : html`
+                                <span role="gridcell" aria-selected=${date === selected ? 'true' : 'false'}>
+                                    <button
+                                        class="day ${date === selected ? 'selected' : ''}"
+                                        part="day${date === selected ? ' day-selected' : ''}${date === now ? ' day-today' : ''}"
+                                        type="button"
+                                        tabindex=${date === this._focused && !disabled ? '0' : '-1'}
+                                        aria-label=${this._format(date, { dateStyle: 'full' })}
+                                        aria-current=${date === now ? 'date' : nothing}
+                                        ?disabled=${disabled || this._outOfRange(date)}
+                                        @click=${() => this._select(date)}
+                                    >${parse(date)!.d}</button>
+                                </span>
+                            `)}
+                    </div>
                 `)}
             </div>
         `;
     }
 
-    static styles = css`
+    static styles = [css`
         :host
         {
-            display: flex;
-            width: var(--cal-width);
-            background-color: var(--onyks-surface-1);
-            border-radius: var(--onyks-radius-xl);
-            padding: var(--onyks-spacing-md);
+            --_cell: 2.25em;
+            --_gap: 0.15em;
+            border: 1px solid var(--onyks-surface-1-border);
+            display: inline-flex;
             flex-direction: column;
-            gap: var(--onyks-spacing-sm);
+            gap: 0.5em;
+            box-sizing: border-box;
+            padding: 1em;
+            background-color: var(--onyks-surface-1);
+            color: var(--onyks-on-surface-1);
+            border-radius: var(--onyks-radius-xl, 16px);
             font-family: var(--onyks-font);
+            user-select: none;
         }
 
-        .btn
+        :host([disabled])
         {
-            border-radius: 50%;
-            font-size: var(--cal-font);
-            padding: var(--onyks-spacing-sm);
-            text-align: center;
-            border: none;
-            background-color: transparent;
-            color: inherit;
-            cursor: pointer;
-            outline: none;
-            flex-shrink: 0;
-            font-family: inherit;
-            aspect-ratio: 1;
-            transition: background-color 0.3s ease;
+            opacity: 0.6;
         }
 
-        .btn:hover
+        .label
         {
-            background-color: var(--onyks-surface-1-hover);
+            font-size: 1.6em;
+            padding-bottom: 0.25em;
+            border-bottom: 1px solid var(--onyks-surface-1-border);
+            white-space: nowrap;
         }
 
-        .active
+        .header
         {
-            background-color: var(--onyks-accent);
-            color: var(--onyks-on-accent);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5em;
         }
 
-        .btn:disabled 
+        .heading
         {
-            cursor: not-allowed;
-            opacity: 0.5;
+            font-weight: 600;
+            padding-left: 0.25em;
+            text-transform: capitalize;
         }
 
-        .prev::before
+        .nav-buttons
         {
-            content: '\\F284';
-            font-family: 'bootstrap-icons';
-            display: block;
-        }
-
-        .next::before
-        {
-            content: '\\F285';
-            font-family: 'bootstrap-icons';
-            display: block;
+            display: inline-flex;
+            gap: var(--_gap);
         }
 
         .grid
         {
             display: grid;
-            gap: var(--onyks-spacing-sm);
-            grid-template-columns: repeat(7, 1fr);
+            grid-template-columns: repeat(7, var(--_cell));
+            gap: var(--_gap);
         }
 
-        .header
+        [role="row"]
         {
-            font-size: var(--cal-font);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-            
-        .label
-        {
-            font-size: var(--onyks-size-3xl);
-            border-bottom: 1px solid var(--onyks-surface-1-border);
+            display: contents;
         }
 
         .weekday
         {
-            text-align: center;
-            font-size: var(--cal-font);
-            padding: var(--onyks-spacing-sm) 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 2em;
+            font-size: 0.8em;
+            font-weight: 600;
+            opacity: 0.65;
+            text-transform: uppercase;
         }
 
-        :host([size="s"]) {
-            --cal-font: var(--onyks-size-sm);
-            --cal-width: 280px;
+        .nav, .day
+        {
+            all: unset;
+            box-sizing: border-box;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
         }
 
-        :host([size="m"]) {
-            --cal-font: var(--onyks-size-md);
-            --cal-width: 320px;
+        .nav
+        {
+            width: 2em;
+            height: 2em;
         }
 
-        :host([size="l"]) {
-            --cal-font: var(--onyks-size-lg);
-            --cal-width: 360px;
+        .day
+        {
+            width: var(--_cell);
+            height: var(--_cell);
+            font-variant-numeric: tabular-nums;
         }
 
-        :host([size="xl"]) {
-            --cal-font: var(--onyks-size-xl);
-            --cal-width: 420px;
+        .nav:hover:not(:disabled), .day:hover:not(:disabled)
+        {
+            background-color: var(--onyks-surface-1-hover);
         }
-    `;
+
+        .nav:focus-visible, .day:focus-visible
+        {
+            outline: 2px solid var(--onyks-accent);
+            outline-offset: 1px;
+        }
+
+        .day[aria-current="date"]
+        {
+            box-shadow: inset 0 0 0 1px currentColor;
+        }
+
+        .day.selected, .day.selected:hover
+        {
+            background-color: var(--onyks-accent);
+            color: var(--onyks-on-accent);
+            font-weight: 600;
+            box-shadow: none;
+        }
+
+        .nav:disabled, .day:disabled
+        {
+            cursor: not-allowed;
+            opacity: 0.35;
+        }
+    `, OnyksIcons.style, OnyksStyles.size()];
 }
 
 declare global
 {
     interface HTMLElementTagNameMap
     {
-        'onyks-calendar': Onyks_Calendar
+        'onyks-calendar': OnyksCalendar
     }
 }
