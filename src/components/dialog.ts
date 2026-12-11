@@ -1,284 +1,592 @@
-// import { LitElement, html, css } from 'lit';
-// import { customElement, property } from 'lit/decorators.js';
-// import '../onyks-web-ui.css';
-// import { OnyksStyles } from '../utils/styles';
-// import type { OnyksSize, OnyksTextSize } from '../utils/types';
+import { LitElement, html, css, nothing, type PropertyValues } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { classMap } from 'lit/directives/class-map.js';
+import { OnyksStyles } from '../utils/styles';
 
-// @customElement('onyks-dialog')
-// export class OnyksDialog extends LitElement
-// {
-//     @property({ type: Boolean, reflect: true })
-//     open = false;
+export type OnyksDialogSize = 's' | 'm' | 'l' | 'xl' | 'full';
 
-//     @property({ type: String, reflect: true  })
-//     title = '';
+export type OnyksDialogCloseReason = 'close-button' | 'button' | 'backdrop' | 'escape' | 'method';
 
-//     @property({ type: Boolean, reflect: true, attribute: 'corner-close' })
-//     cornerClose = false;
+export interface OnyksDialogCloseDetail
+{
+    reason: OnyksDialogCloseReason;
+    returnValue: string;
+}
 
-//     @property({ type: Boolean, reflect: true, attribute: 'bottom-buttons' })
-//     bottomButtons = false;
+let scrollLocks = 0;
 
-//     @property({ type: Boolean, reflect: true })
-//     modal = false;
+function lockScroll()
+{
+    if (scrollLocks++ > 0)
+    {
+        return;
+    }
 
-//     @property({ type: String, reflect: true, attribute: 'scroll-target' })
-//     scrollTarget = 'body';
+    const root = document.documentElement;
+    const scrollbar = window.innerWidth - root.clientWidth;
+    root.style.setProperty('--onyks-dialog-scrollbar', `${scrollbar}px`);
+    root.style.overflow = 'hidden';
 
-//     @property({ type: Boolean, reflect: true, attribute: 'no-title' })
-//     noTitle = false;
+    if (scrollbar > 0)
+    {
+        root.style.paddingRight = `${scrollbar}px`;
+    }
+}
 
-//     @property({ type: String, reflect: true, attribute: 'size' })
-//     size: OnyksSize = 'xl';
+function unlockScroll()
+{
+    if (scrollLocks === 0 || --scrollLocks > 0)
+    {
+        return;
+    }
 
-//     @property({ type: String, reflect: true, attribute: 'title-size' })
-//     titleSize: OnyksTextSize = 'xl';
+    const root = document.documentElement;
+    root.style.overflow = '';
+    root.style.paddingRight = '';
+    root.style.removeProperty('--onyks-dialog-scrollbar');
+}
 
-//     private _shakeTimeout: number | undefined;
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-//     connectedCallback()
-//     {
-//         super.connectedCallback();
-//         this.addEventListener('transitionend', this._handleTransitionEnd);
-//     }
+function animateBackdrop(dialog: HTMLDialogElement, from: number, to: number, options: KeyframeAnimationOptions)
+{
+    try
+    {
+        dialog.animate([{ opacity: from }, { opacity: to }], { ...options, pseudoElement: '::backdrop' });
+    }
+    catch
+    {
+        // not supported: the backdrop just appears / disappears
+    }
+}
 
-//     private _handleTransitionEnd = (e: TransitionEvent) =>
-//     {
-//         if (e.target === this && e.propertyName === 'opacity' && !this.open)
-//         {
-//             this.dispatchEvent(new CustomEvent('close-end', { bubbles: true, composed: true }));
-//         }
-//     };
+@customElement('onyks-dialog')
+export class OnyksDialog extends LitElement
+{
+    @property({ type: Boolean, reflect: true })
+    open = false;
 
-//     private _close()
-//     {
-//         this.dispatchEvent(new CustomEvent('dialog-close', { bubbles: true, composed: true }));
-//         this.open = false;
-//     }
+    @property({ type: String, reflect: true })
+    heading = '';
 
-//     private _handleBackdropClick(e: Event)
-//     {
-//         if (e.target !== e.currentTarget) return;
+    @property({ type: String, reflect: true })
+    size: OnyksDialogSize = 'm';
 
-//         if (this.modal)
-//         {
-//             const container = this.shadowRoot?.querySelector<HTMLElement>('.dialogContainer');
-//             if (!container) return;
+    @property({ converter: { fromAttribute: (value: string | null) => value !== 'false' } })
+    closable = true;
 
-//             if (this._shakeTimeout) clearTimeout(this._shakeTimeout);
+    @property({ type: Boolean, reflect: true })
+    persistent = false;
 
-//             container.classList.remove('shakeActive');
-//             void container.offsetWidth;
-//             container.classList.add('shakeActive');
+    @property({ type: Boolean, reflect: true, attribute: 'no-scroll-lock' })
+    noScrollLock = false;
 
-//             this._shakeTimeout = window.setTimeout(() =>
-//             {
-//                 container.classList.remove('shakeActive');
-//                 this._shakeTimeout = undefined;
-//             }, 500);
-//             return;
-//         }
-//         this._close();
-//     }
+    @property({ type: String, attribute: 'close-label' })
+    closeLabel = 'Close';
 
-//     static styles = [css`
-//         :host
-//         {
-//             display: block;
-//             position: fixed; /* POPRAWKA: Brakowało średnika! */
-//             opacity: 0;
-//             transition: opacity 0.3s ease, visibility 0.3s ease;
-//             visibility: hidden;
-//             z-index: 1000;
-//             font-family: var(--onyks-font);
-//         }
+    @state() private _hasHeader = false;
+    @state() private _hasFooter = false;
+    @state() private _scrollTop = true;
 
-//         :host([open])
-//         {
-//             opacity: 1;
-//             visibility: visible;
-//         }
+    @query('dialog') private _dialog!: HTMLDialogElement;
+    @query('.content') private _content!: HTMLElement;
+    @query('.panel') private _panel!: HTMLElement;
 
-//         .dialogBackdrop
-//         {
-//             position: fixed;
-//             top: 0;
-//             left: 0;
-//             width: 100%;
-//             height: 100%;
-//             display: flex;
-//             align-items: center;
-//             justify-content: center;
-//             background: hsla(0, 0%, 0%, 0.5);
-//             backdrop-filter: blur(4px);
-//             padding: var(--onyks-spacing-lg);
-//             box-sizing: border-box;
-//         }
+    private _closeDetail: OnyksDialogCloseDetail = { reason: 'method', returnValue: '' };
+    private _locked = false;
+    private _animation?: Animation;
+    private _resizeObserver = new ResizeObserver(() => this._updateScrollShadows());
 
-//         .dialogContainer.shakeActive 
-//         {
-//             animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
-//         }
+    show()
+    {
+        this.open = true;
+    }
 
-//         @keyframes shake 
-//         {
-//             10%, 90% {transform: translate3d(-1px, 0, 0) scale(1);}
-//             20%, 80% {transform: translate3d(2px, 0, 0) scale(1);}
-//             30%, 50%, 70% { transform: translate3d(-4px, 0, 0) scale(1);}
-//             40%, 60% {transform: translate3d(4px, 0, 0) scale(1);}
-//         }
+    close(returnValue = '')
+    {
+        this._closeDetail = { reason: 'method', returnValue };
+        this.open = false;
+    }
 
-//         .dialogContainer
-//         {
-//             background: var(--onyks-surface-1);
-//             border: 1px solid var(--onyks-surface-1-border);
-//             border-radius: var(--onyks-radius-md);
-//             max-width: 800px;
-//             width: 100%;
-//             max-height: 400px; 
-//             /* height: 100%; */
-//             transform: scale(0.9);
-//             transition: transform 0.3s ease;
-//             display: flex;
-//             flex-direction: column;
-//         }
+    requestClose(reason: OnyksDialogCloseReason = 'method', returnValue = '')
+    {
+        if (!this.open)
+        {
+            return;
+        }
 
-//         :host([open]) .dialogContainer 
-//         {
-//             transform: scale(1);
-//         }
+        if (this.persistent && (reason === 'escape' || reason === 'backdrop'))
+        {
+            this._shake();
+            return;
+        }
 
-//         .dialogTitle
-//         {
-//             padding: var(--onyks-spacing-md);
-//             margin: 0;
+        const allowed = this.dispatchEvent(new CustomEvent<OnyksDialogCloseDetail>('request-close', {
+            detail: { reason, returnValue },
+            bubbles: true,
+            composed: true,
+            cancelable: true
+        }));
 
-//             user-select: none;
-//         }
+        if (!allowed)
+        {
+            this._shake();
+            return;
+        }
 
-//         .dialogCloseBtn
-//         {
-//             position: absolute;
-//             cursor: pointer;
-//             right: var(--onyks-spacing-md);
-//             top: var(--onyks-spacing-md);
-//             height: fit-content;
+        this._closeDetail = { reason, returnValue };
+        this.open = false;
+    }
 
-//             user-select: none;
-//         }
+    connectedCallback()
+    {
+        super.connectedCallback();
+        this.addEventListener('click', this._handleHostClick);
+    }
 
-//         .dialogCloseBtn::before
-//         {
-//             font-family: 'bootstrap-icons';
-//             display: block;
-//             content: '\\F659';
-//             font-weight: bold;
-//         }
+    disconnectedCallback()
+    {
+        super.disconnectedCallback();
+        this.removeEventListener('click', this._handleHostClick);
+        this._resizeObserver.disconnect();
+        this._unlock();
+    }
 
-//         .dialogContent
-//         {
-//             padding: var(--onyks-spacing-md);
-//             height: 100%;
-//             box-sizing: border-box;
-//             flex: 1;
-//             overflow-y: auto;
-//             display: flex;
-//             flex-direction: column;
-//             gap: var(--onyks-spacing-sm);
-//             /* flex-shrink: 0; */
-//         }
+    protected firstUpdated()
+    {
+        this._resizeObserver.observe(this._content);
+    }
 
-//         .dialogFooter
-//         {
-//             padding: var(--onyks-spacing-md);
-//             display: flex;
-//             justify-content: flex-end;
-//             gap: var(--onyks-spacing-md);
-//             background-color: var(--onyks-surface-2);
-//             border-bottom-left-radius: inherit;
-//             border-bottom-right-radius: inherit;
-//             user-select: none;
-//         }
+    protected updated(changed: PropertyValues<this>)
+    {
+        if (changed.has('open'))
+        {
+            if (this.open && !this._dialog.open)
+            {
+                this._show();
+            }
+            else if (!this.open && this._dialog.open)
+            {
+                this._hide();
+            }
+        }
+    }
 
-//         .dialogFooter ::slotted(onyks-button)
-//         {
-//             min-width: 100px;
-//         }
-//     `, OnyksStyles.size('.dialogTitle', 'title-size'), OnyksStyles.size('.dialogCloseBtn', 'title-size'), OnyksStyles.size('.dialogContent', 'size')];
+    private _emit(name: string, detail?: object)
+    {
+        this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+    }
 
-//     updated(changedProperties: any)
-//     {
-//         super.updated(changedProperties);
+    private _lock()
+    {
+        if (!this._locked && !this.noScrollLock)
+        {
+            lockScroll();
+            this._locked = true;
+        }
+    }
 
-//         if (changedProperties.has('open'))
-//         {
-//             if (this.scrollTarget === 'none')
-//             {
-//                 return;
-//             }
+    private _unlock()
+    {
+        if (this._locked)
+        {
+            unlockScroll();
+            this._locked = false;
+        }
+    }
 
-//             const targetElement = document.querySelector(this.scrollTarget) as HTMLElement | null;
+    private async _show()
+    {
+        this._animation?.cancel();
+        this._closeDetail = { reason: 'method', returnValue: '' };
 
-//             if (targetElement)
-//             {
-//                 if (this.open)
-//                 {
-//                     targetElement.style.overflow = 'hidden';
-//                 }
-//                 else
-//                 {
-//                     targetElement.style.overflow = '';
-//                 }
-//             }
-//             else
-//             {
-//                 console.warn(`OnyksDialog: No element found for scroll-target selector "${this.scrollTarget}".`);
-//             }
-//         }
-//     }
+        this._dialog.showModal();
+        this._lock();
+        this._emit('open');
 
-//     disconnectedCallback()
-//     {
-//         super.disconnectedCallback();
-//         this.removeEventListener('transitionend', this._handleTransitionEnd);
+        const autofocus = this.querySelector<HTMLElement>('[autofocus]');
+        (autofocus ?? this._panel).focus();
 
-//         if (this.open && this.scrollTarget !== 'none')
-//         {
-//             const targetElement = document.querySelector(this.scrollTarget) as HTMLElement | null;
-//             if (targetElement)
-//             {
-//                 targetElement.style.overflow = '';
-//             }
-//         }
-//     }
+        this._updateScrollShadows();
 
-//     render()
-//     {
+        if (!reducedMotion())
+        {
+            animateBackdrop(this._dialog, 0, 1, { duration: 200, easing: 'ease-out' });
+            this._animation = this._dialog.animate(
+                [{ opacity: 0, transform: 'translateY(8px) scale(0.97)' }, { opacity: 1, transform: 'none' }],
+                { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' }
+            );
 
-//         return html`
-//             <div class="dialogBackdrop" @click="${this._handleBackdropClick}">
-//                 <div class="dialogContainer" part="container">
-//                     ${this.noTitle ? '' : html`<div class="dialogTitle" part="title">${this.title}</div>`}
+            try
+            {
+                await this._animation.finished;
+            }
+            catch
+            {
+                return;
+            }
+        }
 
-//                     ${this.cornerClose ? html`<div class="dialogCloseBtn" @click="${this._close}"></div>` : ''}
-//                     <div class="dialogContent onyks-scrollbar onyks-size" part="content">
-//                         <slot></slot>
-//                     </div>
-//                 ${this.bottomButtons ? html`
-//                     <div class="dialogFooter" part="footer">
-//                         <slot name="footer"></slot>
-//                     </div>
-//                 ` : ''}
-//                 </div>
-//             </div>
-//         `;
-//     }
-// }
+        this._emit('after-open');
+    }
 
-// declare global
-// {
-//     interface HTMLElementTagNameMap
-//     {
-//         'onyks-dialog': OnyksDialog
-//     }
-// }
+    private async _hide()
+    {
+        this._animation?.cancel();
+        this._emit('close', { ...this._closeDetail });
+
+        if (!reducedMotion())
+        {
+            animateBackdrop(this._dialog, 1, 0, { duration: 150, easing: 'ease-in', fill: 'forwards' });
+            this._animation = this._dialog.animate(
+                [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.97)' }],
+                { duration: 150, easing: 'ease-in', fill: 'forwards' }
+            );
+
+            try
+            {
+                await this._animation.finished;
+            }
+            catch
+            {
+                return;
+            }
+
+            this._animation.cancel();
+        }
+
+        this._dialog.close();
+        this._unlock();
+        this._emit('after-close');
+    }
+
+    private _shake()
+    {
+        if (reducedMotion())
+        {
+            return;
+        }
+
+        this._dialog.animate(
+            [
+                { transform: 'translateX(0)' },
+                { transform: 'translateX(-6px)' },
+                { transform: 'translateX(6px)' },
+                { transform: 'translateX(-4px)' },
+                { transform: 'translateX(4px)' },
+                { transform: 'translateX(0)' }
+            ],
+            { duration: 350, easing: 'ease-in-out' }
+        );
+    }
+
+    private _handleKeydown(e: KeyboardEvent)
+    {
+        if (e.key === 'Escape' && !e.defaultPrevented)
+        {
+            e.preventDefault();
+            e.stopPropagation();
+            this.requestClose('escape');
+        }
+    }
+
+    private _handleCancel(e: Event)
+    {
+        if (e.target !== this._dialog)
+        {
+            return;
+        }
+
+        e.preventDefault();
+        this.requestClose('escape');
+    }
+
+    // a nested onyks-dialog's `close` passes through this <dialog> too
+    private _handleNativeClose(e: Event)
+    {
+        if (e.target === this._dialog && this.open)
+        {
+            this._closeDetail = { reason: 'escape', returnValue: '' };
+            this.open = false;
+            this._unlock();
+        }
+    }
+
+    private _handleDialogClick(e: MouseEvent)
+    {
+        if (e.target !== this._dialog)
+        {
+            return;
+        }
+
+        const rect = this._dialog.getBoundingClientRect();
+        const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
+
+        if (!inside)
+        {
+            this.requestClose('backdrop');
+        }
+    }
+
+    private _handleHostClick = (e: MouseEvent) =>
+    {
+        const trigger = e.composedPath().find((el): el is HTMLElement => el instanceof HTMLElement && el.hasAttribute('dialog-close'));
+
+        if (trigger && this.contains(trigger) && !trigger.hasAttribute('disabled'))
+        {
+            this.requestClose('button', trigger.getAttribute('value') ?? '');
+        }
+    };
+
+    private _handleSlotChange(e: Event)
+    {
+        const slot = e.target as HTMLSlotElement;
+        const filled = slot.assignedNodes({ flatten: true }).some((n) => n.nodeType === Node.ELEMENT_NODE || (n.textContent ?? '').trim() !== '');
+
+        if (slot.name === 'header') this._hasHeader = filled;
+        if (slot.name === 'footer') this._hasFooter = filled;
+    }
+
+    private _updateScrollShadows = () =>
+    {
+        const el = this._content;
+
+        if (!el)
+        {
+            return;
+        }
+
+        this._scrollTop = el.scrollTop <= 0;
+    };
+
+    render()
+    {
+        const showHeader = this._hasHeader || this.heading || this.closable;
+
+        return html`
+            <dialog
+                part="dialog"
+                aria-labelledby=${this.heading || this._hasHeader ? 'title' : nothing}
+                aria-describedby="content"
+                @keydown=${this._handleKeydown}
+                @cancel=${this._handleCancel}
+                @close=${this._handleNativeClose}
+                @click=${this._handleDialogClick}
+            >
+                <div class="panel" tabindex="-1">
+                    <header part="header" class=${classMap({ header: true, hidden: !showHeader, divided: !this._scrollTop })}>
+                        <h2 id="title" part="title" class="title">
+                            <slot name="header" @slotchange=${this._handleSlotChange}>${this.heading}</slot>
+                        </h2>
+                        ${this.closable
+                            ? html`
+                                <button part="close-button" class="close" type="button" aria-label=${this.closeLabel} @click=${() => this.requestClose('close-button')}>
+                                    <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+                                </button>
+                            `
+                            : nothing}
+                    </header>
+
+                    <div id="content" part="content" class="content onyks-scrollbar" @scroll=${this._updateScrollShadows}>
+                        <slot @slotchange=${this._updateScrollShadows}></slot>
+                    </div>
+
+                    <footer part="footer" class=${classMap({ footer: true, hidden: !this._hasFooter })}>
+                        <slot name="footer" @slotchange=${this._handleSlotChange}></slot>
+                    </footer>
+                </div>
+            </dialog>
+        `;
+    }
+
+    static styles = [css`
+        :host
+        {
+            --onyks-dialog-width: 560px;
+            --onyks-dialog-margin: 24px;
+            display: contents;
+            font-family: var(--onyks-font);
+        }
+
+        :host([size="s"]) { --onyks-dialog-width: 400px; }
+        :host([size="m"]) { --onyks-dialog-width: 560px; }
+        :host([size="l"]) { --onyks-dialog-width: 720px; }
+        :host([size="xl"]) { --onyks-dialog-width: 960px; }
+
+        dialog
+        {
+            box-sizing: border-box;
+            width: min(var(--onyks-dialog-width), 100vw - 2 * var(--onyks-dialog-margin));
+            max-width: none;
+            max-height: calc(100dvh - 2 * var(--onyks-dialog-margin));
+            margin: auto;
+            padding: 0;
+            border: 1px solid var(--onyks-surface-1-border);
+            border-radius: var(--onyks-radius-lg, 12px);
+            background: var(--onyks-surface-1);
+            color: var(--onyks-on-surface-1);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            font: inherit;
+        }
+
+        dialog:not([open])
+        {
+            display: none;
+        }
+
+        dialog::backdrop
+        {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(3px);
+        }
+
+        :host([size="full"]) dialog
+        {
+            width: 100vw;
+            height: 100dvh;
+            max-height: none;
+            border: none;
+            border-radius: 0;
+        }
+
+        .panel
+        {
+            outline: none;
+            display: flex;
+            flex-direction: column;
+            max-height: inherit;
+            height: 100%;
+        }
+
+        :host([size="full"]) .panel
+        {
+            max-height: 100dvh;
+        }
+
+        .header
+        {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--onyks-spacing-md);
+            padding: 20px 24px 12px;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.15s ease;
+        }
+
+        .header.divided
+        {
+            border-bottom-color: var(--onyks-surface-1-border);
+        }
+
+        .title
+        {
+            flex: 1;
+            margin: 0;
+            font-size: var(--onyks-size-lg, 20px);
+            font-weight: 600;
+            line-height: 1.3;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .close
+        {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            margin: -4px -8px 0 0;
+            padding: 0;
+            border: none;
+            border-radius: var(--onyks-radius-md, 8px);
+            background: transparent;
+            color: inherit;
+            opacity: 0.7;
+            cursor: pointer;
+            transition: background-color 0.15s ease, opacity 0.15s ease;
+        }
+
+        .close svg
+        {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+        }
+
+        .close:hover
+        {
+            opacity: 1;
+            background: var(--onyks-surface-1-hover);
+        }
+
+        .close:focus-visible
+        {
+            opacity: 1;
+            outline: 2px solid var(--onyks-info);
+            outline-offset: 2px;
+        }
+
+        .content
+        {
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 8px 24px 24px;
+            font-size: var(--onyks-size-md, 16px);
+            line-height: 1.55;
+        }
+
+        .header.hidden + .content
+        {
+            padding-top: 24px;
+        }
+
+        .content ::slotted(:first-child)
+        {
+            margin-top: 0;
+        }
+
+        .content ::slotted(:last-child)
+        {
+            margin-bottom: 0;
+        }
+
+        .footer
+        {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            align-items: center;
+            gap: var(--onyks-spacing-sm, 8px);
+            padding: 16px 24px;
+            background: var(--onyks-surface-2);
+            border-top: 1px solid var(--onyks-surface-1-border);
+        }
+
+        .hidden
+        {
+            display: none;
+        }
+
+        @media (max-width: 480px)
+        {
+            .footer
+            {
+                flex-direction: column-reverse;
+                align-items: stretch;
+            }
+
+            .footer ::slotted(*)
+            {
+                width: 100%;
+            }
+        }
+    `, OnyksStyles.scroll('.onyks-scrollbar')];
+}

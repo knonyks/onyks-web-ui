@@ -22,8 +22,8 @@ const meta: Meta =
   
         <onyks-container type="grid" cols="2" rows="2" gap="m">
             <onyks-header level="3" cols="2">Example content</onyks-header>
-            <onyks-card title="Example 1" cols="1"></onyks-card>
-            <onyks-card title="Example 2" cols="1"></onyks-card>
+            <onyks-card heading="Example 1"></onyks-card>
+            <onyks-card heading="Example 2"></onyks-card>
         </onyks-container>
     </onyks-container>`,
 
@@ -84,8 +84,8 @@ const meta: Meta =
   
         <onyks-container type="grid" cols="2" rows="2" gap="m">
             <onyks-header level="3" cols="2">Example content</onyks-header>
-            <onyks-card title="Example 1" cols="1"></onyks-card>
-            <onyks-card title="Example 2" cols="1"></onyks-card>
+            <onyks-card heading="Example 1"></onyks-card>
+            <onyks-card heading="Example 2"></onyks-card>
         </onyks-container>
     </onyks-container>`;
             }
