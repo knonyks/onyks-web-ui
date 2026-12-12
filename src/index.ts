@@ -1,4 +1,5 @@
 import 'bootstrap-icons/font/bootstrap-icons.css';
+import './fonts.css';
 import './onyks-web-ui.css';
 
 export * from './components/alert.ts';

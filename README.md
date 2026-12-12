@@ -168,7 +168,7 @@ This project uses among others:
 * **Prism.js** (MIT License) 
   Copyright (c) 2012 Lea Verou
 * **Inter Font** (SIL Open Font License 1.1) 
-  Copyright (c) 2020 The Inter Project Authors
+  Copyright (c) 2016 The Inter Project Authors
 * **[Pixelify Sans](https://fonts.google.com/specimen/Pixelify+Sans)** (SIL Open Font License 1.1), the font of the "ONYKS WebUI" text in the banner and the logo 
   Copyright (c) 2021 The Pixelify Sans Project Authors
 

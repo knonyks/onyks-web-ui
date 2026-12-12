@@ -1,14 +1,44 @@
 /// <reference types="vitest/config" />
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import dts from 'vite-plugin-dts';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
+// Packages whose code is bundled into dist/ (Lit is external, so it is not here).
+// Their licenses require the copyright notice in every copy, and minification removes it from the code.
+const BUNDLED_PACKAGES = ['bootstrap-icons', 'prismjs', '@fontsource-variable/inter'];
+
+const thirdPartyLicenses = (): Plugin => ({
+    name: 'onyks-third-party-licenses',
+    apply: (config, { command }) => command === 'build' && !!config.build?.lib,
+    generateBundle()
+    {
+        const sections = BUNDLED_PACKAGES.map((name) =>
+        {
+            const dir = path.join(dirname, 'node_modules', name);
+            const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'));
+            const license = fs.readFileSync(path.join(dir, 'LICENSE'), 'utf8').trim();
+            const homepage = pkg.homepage ?? `https://www.npmjs.com/package/${pkg.name}`;
+            return `${pkg.name} ${pkg.version} (${pkg.license})\n${homepage}\n\n${license}`;
+        });
+
+        this.emitFile({
+            type: 'asset',
+            fileName: 'THIRD-PARTY-LICENSES.txt',
+            source: `ONYKS WebUI includes the following third-party software.\n\n${sections.join(`\n\n${'-'.repeat(80)}\n\n`)}\n`
+        });
+    }
+});
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
+    // Storybook serves its files from src/assets (staticDirs in .storybook/main.ts). Vite's default public/ folder
+    // would be copied over them in the Storybook build, and into dist/ in the library build.
+    publicDir: false,
     server: {
         host: true,
         proxy: {}
@@ -30,7 +60,7 @@ export default defineConfig({
     plugins: [dts({
         rollupTypes: true,
         tsconfigPath: './tsconfig.json'
-    })],
+    }), thirdPartyLicenses()],
     esbuild: {
         tsconfigRaw: {
             compilerOptions: {
