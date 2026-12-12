@@ -2,6 +2,7 @@ import { LitElement, html, css, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { OnyksStyles } from '../utils/styles';
+import { lockScroll, unlockScroll } from '../utils/scroll-lock';
 
 export type OnyksDialogSize = 's' | 'm' | 'l' | 'xl' | 'full';
 
@@ -11,39 +12,6 @@ export interface OnyksDialogCloseDetail
 {
     reason: OnyksDialogCloseReason;
     returnValue: string;
-}
-
-let scrollLocks = 0;
-
-function lockScroll()
-{
-    if (scrollLocks++ > 0)
-    {
-        return;
-    }
-
-    const root = document.documentElement;
-    const scrollbar = window.innerWidth - root.clientWidth;
-    root.style.setProperty('--onyks-dialog-scrollbar', `${scrollbar}px`);
-    root.style.overflow = 'hidden';
-
-    if (scrollbar > 0)
-    {
-        root.style.paddingRight = `${scrollbar}px`;
-    }
-}
-
-function unlockScroll()
-{
-    if (scrollLocks === 0 || --scrollLocks > 0)
-    {
-        return;
-    }
-
-    const root = document.documentElement;
-    root.style.overflow = '';
-    root.style.paddingRight = '';
-    root.style.removeProperty('--onyks-dialog-scrollbar');
 }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;

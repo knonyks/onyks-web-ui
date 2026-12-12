@@ -52,7 +52,7 @@ const log = (name: string, handler: (e: Event) => void) => (e: Event) =>
 };
 
 const meta: Meta<UploadArgs> = {
-    title: 'ONYKS WebUI/Unstable or unverified/File Upload',
+    title: 'ONYKS WebUI/File Upload',
     component: 'onyks-file-upload',
     tags: ['autodocs'],
     render: (a) => html`

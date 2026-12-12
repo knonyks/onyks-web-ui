@@ -77,6 +77,7 @@ export class OnyksSchemas
         'teal',
         'indigo',
         'lime',
+        'accent',
         'error',
         'warning',
         'info',

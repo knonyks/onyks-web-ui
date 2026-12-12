@@ -1,8 +1,20 @@
-import { LitElement, css, html } from 'lit';
-import { customElement } from 'lit/decorators.js';
-import { property } from 'lit/decorators.js';
+import { LitElement, css, html, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
-import type { OnyksTextSize } from '../utils/schemas';
+import type { OnyksColor, OnyksTextSize } from '../utils/schemas';
+
+export type OnyksHeaderLevel = 1 | 2 | 3 | 4 | 5 | 6;
+export type OnyksHeaderAlign = 'start' | 'center' | 'end';
+
+const LEVELS: Record<OnyksTextSize, OnyksHeaderLevel> = {
+    '4xl': 1,
+    '3xl': 1,
+    '2xl': 2,
+    'xl': 3,
+    'l': 4,
+    'm': 5,
+    's': 6
+};
 
 @customElement('onyks-header')
 export class OnyksHeader extends LitElement
@@ -11,10 +23,31 @@ export class OnyksHeader extends LitElement
     size: OnyksTextSize = 'm';
 
     @property({ type: String, reflect: true })
-    color = 'none';
+    color: OnyksColor = 'none';
+
+    @property({ type: String, reflect: true })
+    align: OnyksHeaderAlign = 'start';
 
     @property({ type: Boolean, reflect: true })
     underline = false;
+
+    connectedCallback()
+    {
+        super.connectedCallback();
+
+        if (!this.hasAttribute('role'))
+        {
+            this.setAttribute('role', 'heading');
+        }
+    }
+
+    protected willUpdate(changed: PropertyValues<this>)
+    {
+        if (changed.has('size'))
+        {
+            this.setAttribute('aria-level', String(LEVELS[this.size] ?? 5));
+        }
+    }
 
     render()
     {
@@ -22,43 +55,59 @@ export class OnyksHeader extends LitElement
     }
 
     static styles = [css`
-        :host 
+        :host
         {
             position: relative;
-            font-family: var(--onyks-font);
             display: block;
-            font-weight: bold;
-            line-height: 1.3;
+            margin: 0;
+            font-family: var(--onyks-font);
+            font-weight: 700;
+            line-height: 1.25;
+            letter-spacing: -0.01em;
             overflow-wrap: anywhere;
-            
+            text-wrap: balance;
+        }
+
+        :host([align="center"])
+        {
+            text-align: center;
+        }
+
+        :host([align="end"])
+        {
+            text-align: end;
         }
 
         :host([underline])
         {
-            padding-bottom: var(--onyks-spacing-sm);
+            padding-bottom: calc(var(--onyks-spacing-md, 8px) + max(2px, 0.1em));
         }
 
-        :host::after
+        :host([underline])::after
         {
             content: '';
-            display: block;
             position: absolute;
-            left: 0;
             bottom: 0;
-            width: 40px;
-            height: 2px;
+            inset-inline-start: 0;
+            width: var(--onyks-header-underline-width, 2.5em);
+            height: max(2px, 0.1em);
+            border-radius: 999px;
+            background-color: currentColor;
         }
 
-        :host(:not([underline]))::after
+        :host([underline][align="center"])::after
         {
-            display: none;
+            inset-inline-start: auto;
+            left: 50%;
+            translate: -50% 0;
         }
 
-        :host([color="none"])::after
+        :host([underline][align="end"])::after
         {
-            background-color: var(--onyks-on-surface-1);
+            inset-inline-start: auto;
+            inset-inline-end: 0;
         }
-    `, OnyksStyles.size(), OnyksStyles.color(), OnyksStyles.background('::after', 'color')];
+    `, OnyksStyles.size(), OnyksStyles.color()];
 }
 
 declare global

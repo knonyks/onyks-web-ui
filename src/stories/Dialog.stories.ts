@@ -98,7 +98,7 @@ const getTrigger = (canvasElement: HTMLElement) => canvasElement.querySelector('
 const panel = (dialog: OnyksDialog) => dialog.shadowRoot!.querySelector('dialog') as HTMLDialogElement;
 
 const meta: Meta<DialogArgs> = {
-    title: 'ONYKS WebUI/Unstable or unverified/Dialog',
+    title: 'ONYKS WebUI/Dialog',
     component: 'onyks-dialog',
     tags: ['autodocs'],
     argTypes: {

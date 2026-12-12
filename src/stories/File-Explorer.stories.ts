@@ -34,7 +34,7 @@ const attrs = (a: ExplorerArgs) => [
 ].filter(Boolean).join(' ');
 
 const meta: Meta<ExplorerArgs> = {
-    title: 'ONYKS WebUI/Unstable or unverified/File Explorer',
+    title: 'ONYKS WebUI/File Explorer',
     component: 'onyks-file-explorer',
     tags: ['autodocs'],
     render: (a) => html`
