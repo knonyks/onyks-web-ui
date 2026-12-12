@@ -1,41 +1,48 @@
-import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
-import type { OnyksSize } from '../utils/schemas';
+import { css, html, nothing, type PropertyValues } from 'lit';
+import { customElement, property, query, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
+import { OnyksField } from '../utils/field';
+import { OnyksIcons } from '../utils/icons';
+import { OnyksStyles } from '../utils/styles';
 
-export interface TextfieldOption {
+export interface TextfieldOption
+{
     label: string;
-    value: any;
+    value: unknown;
 }
 
+export type OnyksTextfieldType = 'text' | 'email' | 'password' | 'number' | 'search' | 'tel' | 'url';
+
 @customElement('onyks-textfield')
-export class Onyks_Textfield extends LitElement
+export class OnyksTextfield extends OnyksField
 {
-    static override shadowRootOptions =
-        {
-            ...LitElement.shadowRootOptions,
-            delegatesFocus: true
-        };
+    @property({ type: String, reflect: true })
+    type: OnyksTextfieldType = 'text';
 
     @property({ type: String, reflect: true })
-    size: OnyksSize = 'm';
-
-    @property({ type: String, reflect: true })
-    placeholder = '';
-
-    @property({ type: String, reflect: true })
-    type = 'text';
-
-    @property({ type: String, reflect: true })
-    label = '';
-
-    @property({ type: String, reflect: true })
-    value = '';
+    icon = '';
 
     @property({ type: Boolean, reflect: true })
-    disabled = false;
+    clearable = false;
 
-    @property({ type: Boolean, reflect: true })
-    error = false;
+    @property({ type: Boolean, reflect: true, attribute: 'password-toggle' })
+    passwordToggle = false;
+
+    @property({ type: String, reflect: true })
+    pattern?: string;
+
+    @property({ type: String, reflect: true })
+    min?: string;
+
+    @property({ type: String, reflect: true })
+    max?: string;
+
+    @property({ type: String, reflect: true })
+    step?: string;
+
+    @property({ type: String, reflect: true })
+    autocomplete?: string;
 
     @property({ type: Boolean, reflect: true })
     dropdown = false;
@@ -43,85 +50,130 @@ export class Onyks_Textfield extends LitElement
     @property({ attribute: false })
     options: TextfieldOption[] = [];
 
-    @property({ type: Number })
+    @property({ type: Number, attribute: 'scroll-threshold' })
     scrollThreshold = 8;
 
-    @state() private _open = false;
-    @state() private _activeIndex = -1;
+    @query('input')
+    private _input?: HTMLInputElement;
+
+    @state()
+    private _open = false;
+
+    @state()
+    private _activeIndex = -1;
+
+    @state()
+    private _passwordVisible = false;
 
     private _scrolledToEnd = false;
     private _movedByKeyboard = false;
 
-    private _handleInput(e: Event)
+    protected get _control()
     {
-        const input = e.target as HTMLInputElement;
-        this.value = input.value;
-        if (this.dropdown)
+        return this._input ?? null;
+    }
+
+    clear()
+    {
+        if (!this.value)
         {
-            this._open = true;
-            this._activeIndex = -1;
+            return;
         }
+
+        this.value = '';
+        this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+        this._onChange();
+        this.dispatchEvent(new CustomEvent('clear', { bubbles: true, composed: true }));
+        this._input?.focus();
     }
 
     render()
     {
-        return html`
-            <div class="wrapper ${this.error ? 'is-error' : ''}">
-                <input
-                    class=${this.size}
-                    placeholder=${this.placeholder}
-                    type=${this.type}
-                    aria-label=${this.label}
-                    id=${this.id}
-                    .value=${this.value}
-                    ?disabled=${this.disabled}
-                    @input=${this._handleInput}
+        const glyph = OnyksIcons.char(this.icon);
+        const disabled = this._isDisabled;
+        const listVisible = this._isListVisible;
+        const type = this.type === 'password' && this._passwordVisible ? 'text' : this.type;
+        const showClear = this.clearable && !!this.value && !disabled && !this.readonly;
 
+        return html`
+            ${this._renderLabel()}
+            <div part="control" class="control ${this._showError ? 'invalid' : ''} ${disabled ? 'disabled' : ''}">
+                ${glyph ? html`<span part="icon" class="icon onyks-icon" aria-hidden="true">${glyph}</span>` : nothing}
+                <input
+                    id="control"
+                    part="input"
+                    type=${type}
+                    .value=${live(this.value)}
+                    placeholder=${ifDefined(this.placeholder || undefined)}
+                    pattern=${ifDefined(this.pattern)}
+                    min=${ifDefined(this.min)}
+                    max=${ifDefined(this.max)}
+                    step=${ifDefined(this.step)}
+                    minlength=${ifDefined(this.minlength || undefined)}
+                    maxlength=${ifDefined(this.maxlength || undefined)}
+                    autocomplete=${ifDefined(this.dropdown ? 'off' : this.autocomplete)}
+                    ?disabled=${disabled}
+                    ?readonly=${this.readonly}
+                    ?required=${this.required}
+                    aria-invalid=${this._showError ? 'true' : 'false'}
+                    aria-describedby=${this._describedBy()}
                     role=${this.dropdown ? 'combobox' : nothing}
-                    autocomplete=${this.dropdown ? 'off' : nothing}
                     aria-autocomplete=${this.dropdown ? 'list' : nothing}
-                    aria-controls=${this.dropdown ? 'dropdown-list' : nothing}
-                    aria-expanded=${this.dropdown ? String(this._isListVisible) : nothing}
-                    aria-activedescendant=${this._isListVisible && this._activeIndex >= 0 ? `option-${this._activeIndex}` : nothing}
+                    aria-controls=${this.dropdown ? 'listbox' : nothing}
+                    aria-expanded=${this.dropdown ? String(listVisible) : nothing}
+                    aria-activedescendant=${listVisible && this._activeIndex >= 0 ? `option-${this._activeIndex}` : nothing}
+                    @input=${this._handleInput}
+                    @change=${this._onChange}
                     @focus=${this._handleFocus}
                     @click=${this._handleFocus}
-                    @blur=${this._close}
+                    @blur=${this._handleBlur}
                     @keydown=${this._handleKeydown}
                 />
-                ${this.error ? this.renderErrorIcon() : ''}
-                ${this._isListVisible ? this.renderDropdown() : ''}
+                ${showClear
+                    ? html`
+                        <button part="clear" class="action" type="button" tabindex="-1" aria-label="Clear" @click=${this.clear}>
+                            <span class="onyks-icon" aria-hidden="true">${OnyksIcons.char('F62A')}</span>
+                        </button>
+                    `
+                    : nothing}
+                ${this.type === 'password' && this.passwordToggle
+                    ? html`
+                        <button
+                            part="password-toggle"
+                            class="action"
+                            type="button"
+                            aria-label=${this._passwordVisible ? 'Hide password' : 'Show password'}
+                            aria-pressed=${String(this._passwordVisible)}
+                            ?disabled=${disabled}
+                            @click=${() => (this._passwordVisible = !this._passwordVisible)}
+                        >
+                            <span class="onyks-icon" aria-hidden="true">${OnyksIcons.char(this._passwordVisible ? 'F340' : 'F341')}</span>
+                        </button>
+                    `
+                    : nothing}
+                ${listVisible ? this._renderList() : nothing}
             </div>
+            ${this._renderFooter()}
         `;
     }
 
-    private renderErrorIcon()
-    {
-        return html`
-            <svg class="error-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M12 2L1 21H23L12 2ZM12 5.5L19.53 19H4.47L12 5.5ZM11 10V14H13V10H11ZM11 16V18H13V16H11Z" fill="currentColor"/>
-            </svg>
-        `;
-    }
-
-    private get _isListVisible()
-    {
-        return this.dropdown && this._open && !this.disabled && this.options.length > 0;
-    }
-
-    private renderDropdown()
+    private _renderList()
     {
         return html`
             <ul
-                class="dropdown"
-                id="dropdown-list"
+                id="listbox"
+                part="listbox"
+                class="listbox"
                 role="listbox"
+                aria-label=${ifDefined(this.label || undefined)}
                 @mousedown=${(e: Event) => e.preventDefault()}
                 @scroll=${this._handleListScroll}
             >
                 ${this.options.map((option, index) => html`
                     <li
                         id="option-${index}"
-                        class="option ${index === this._activeIndex ? 'is-active' : ''}"
+                        part="option"
+                        class="option ${index === this._activeIndex ? 'active' : ''}"
                         role="option"
                         aria-selected=${index === this._activeIndex ? 'true' : 'false'}
                         @mouseenter=${() => (this._activeIndex = index)}
@@ -132,9 +184,34 @@ export class Onyks_Textfield extends LitElement
         `;
     }
 
+    private get _isListVisible()
+    {
+        return this.dropdown && this._open && !this._isDisabled && !this.readonly && this.options.length > 0;
+    }
+
+    private _handleInput(e: Event)
+    {
+        this._onInput(e);
+
+        if (this.dropdown)
+        {
+            this._open = true;
+            this._activeIndex = -1;
+        }
+    }
+
     private _handleFocus()
     {
-        if (this.dropdown) this._open = true;
+        if (this.dropdown)
+        {
+            this._open = true;
+        }
+    }
+
+    private _handleBlur()
+    {
+        this._onBlur();
+        this._close();
     }
 
     private _close()
@@ -145,7 +222,11 @@ export class Onyks_Textfield extends LitElement
 
     private _handleKeydown(e: KeyboardEvent)
     {
-        if (!this.dropdown) return;
+        if (!this.dropdown || this.readonly)
+        {
+            return;
+        }
+
         const lastIndex = this.options.length - 1;
 
         switch (e.key)
@@ -154,14 +235,14 @@ export class Onyks_Textfield extends LitElement
                 e.preventDefault();
                 this._open = true;
                 this._movedByKeyboard = true;
-                this._activeIndex = Math.min(this._activeIndex + 1, lastIndex);
+                this._activeIndex = this._activeIndex >= lastIndex ? 0 : this._activeIndex + 1;
                 break;
 
             case 'ArrowUp':
                 e.preventDefault();
                 this._open = true;
                 this._movedByKeyboard = true;
-                this._activeIndex = Math.max(this._activeIndex - 1, 0);
+                this._activeIndex = this._activeIndex <= 0 ? lastIndex : this._activeIndex - 1;
                 break;
 
             case 'Enter':
@@ -176,6 +257,7 @@ export class Onyks_Textfield extends LitElement
                 if (this._isListVisible)
                 {
                     e.preventDefault();
+                    e.stopPropagation();
                     this._close();
                 }
                 break;
@@ -186,11 +268,8 @@ export class Onyks_Textfield extends LitElement
     {
         this.value = option.label;
         this._close();
-        this.dispatchEvent(new CustomEvent('option-selected', {
-            detail: option,
-            bubbles: true,
-            composed: true
-        }));
+        this.dispatchEvent(new CustomEvent('option-selected', { detail: option, bubbles: true, composed: true }));
+        this._onChange();
     }
 
     private _handleListScroll(e: Event)
@@ -202,124 +281,91 @@ export class Onyks_Textfield extends LitElement
         {
             this.dispatchEvent(new CustomEvent('scroll-end', { bubbles: true, composed: true }));
         }
+
         this._scrolledToEnd = atEnd;
     }
 
-    protected override willUpdate(changed: PropertyValues)
+    protected willUpdate(changed: PropertyValues<this>)
     {
         if (changed.has('options'))
         {
             this._scrolledToEnd = false;
-            if (this._activeIndex > this.options.length - 1)
-            {
-                this._activeIndex = this.options.length - 1;
-            }
+            this._activeIndex = Math.min(this._activeIndex, this.options.length - 1);
         }
     }
 
-    protected override updated(changed: PropertyValues)
+    protected updated(changed: PropertyValues<this>)
     {
-        if (changed.has('_activeIndex') && this._movedByKeyboard)
+        super.updated(changed);
+
+        if (changed.has('_activeIndex' as keyof OnyksTextfield) && this._movedByKeyboard)
         {
             this._movedByKeyboard = false;
-            this._scrollToActive();
+            this.renderRoot.querySelector(`#option-${this._activeIndex}`)?.scrollIntoView({ block: 'nearest' });
         }
     }
 
-    private _scrollToActive()
-    {
-        const list = this.renderRoot.querySelector<HTMLElement>('.dropdown');
-        const item = list?.children[this._activeIndex] as HTMLElement | undefined;
-        if (!list || !item) return;
-
-        const itemTop = item.offsetTop;
-        const itemBottom = itemTop + item.offsetHeight;
-
-        if (itemTop < list.scrollTop)
+    static styles = [OnyksField.fieldStyles, OnyksIcons.style, OnyksStyles.scroll('.listbox'), css`
+        :host
         {
-            list.scrollTop = itemTop;
+            width: 240px;
         }
-        else if (itemBottom > list.scrollTop + list.clientHeight)
+
+        .icon
         {
-            list.scrollTop = itemBottom - list.clientHeight;
-        }
-    }
-
-    static styles = css`
-        :host {
-            display: inline-block;
-            width: fit-content;
-            height: fit-content;
-            box-sizing: border-box;
+            margin-left: var(--field-padding-x);
+            margin-right: calc(var(--field-padding-x) * -0.5);
+            opacity: 0.7;
         }
 
-        * {
-            font-family: var(--onyks-font);
-        }
-
-        .wrapper {
-            position: relative;
-            display: flex;
+        .action
+        {
+            display: inline-flex;
             align-items: center;
-            width: 100%;
-            height: 100%;
+            justify-content: center;
+            flex-shrink: 0;
+            margin: 0 calc(var(--field-padding-x) * 0.5) 0 0;
+            padding: 4px;
+            border: none;
+            border-radius: var(--onyks-radius-sm);
+            background: transparent;
+            color: inherit;
+            font-size: 0.9em;
+            opacity: 0.7;
+            cursor: pointer;
         }
 
-        input {
-            box-sizing: border-box;
-            outline: none;
-            border: 1px solid var(--onyks-surface-1-border);
-            background: var(--onyks-surface-1);
-            color: var(--onyks-on-surface-1);
-            width: 100%;
-            height: 100%;
-            margin: 0;
-            border-radius: var(--onyks-radius-md);
-            font-family: inherit;
-            transition: border-color 0.3s ease;
+        .action:hover
+        {
+            opacity: 1;
+            background: var(--onyks-surface-1-hover);
         }
 
-        .is-error input {
-            border-color: var(--onyks-error);
+        .action:focus-visible
+        {
+            outline: 2px solid var(--onyks-accent);
+            opacity: 1;
         }
 
-        .error-icon {
-            position: absolute;
-            right: 12px;
-            width: 20px;
-            height: 20px;
-            color: var(--onyks-error);
-            pointer-events: none;
+        .action + .action
+        {
+            margin-left: calc(var(--field-padding-x) * -0.5);
         }
 
-        .s { padding: calc(var(--onyks-spacing-sm) - 2px) var(--onyks-spacing-sm); font-size: var(--onyks-size-sm); }
-        .m { padding: calc(var(--onyks-spacing-md) - 6px) var(--onyks-spacing-md); font-size: var(--onyks-size-md); }
-        .l { padding: calc(var(--onyks-spacing-md) - 2px) var(--onyks-spacing-lg); font-size: var(--onyks-size-lg); }
-        .xl { padding: calc(var(--onyks-spacing-lg) - 6px) var(--onyks-spacing-xl); font-size: var(--onyks-size-xl); }
-
-        input:disabled {
-            opacity: 0.6;
-            background: var(--onyks-surface-2);
-            border-color: var(--onyks-surface-1-hover);
-            cursor: not-allowed;
+        input[type="search"]::-webkit-search-cancel-button
+        {
+            display: none;
         }
 
-        input:focus {
-            border-color: var(--onyks-info);
-        }
-
-        .is-error input:focus {
-            border-color: var(--onyks-error);
-        }
-
-        .dropdown {
+        .listbox
+        {
             position: absolute;
             top: calc(100% + 4px);
-            left: 0;
-            right: 0;
+            left: -1px;
+            right: -1px;
             z-index: 1000;
             box-sizing: border-box;
-            max-height: 240px;
+            max-height: var(--onyks-textfield-list-height, 240px);
             overflow-y: auto;
             margin: 0;
             padding: 4px;
@@ -329,34 +375,29 @@ export class Onyks_Textfield extends LitElement
             border: 1px solid var(--onyks-surface-1-border);
             border-radius: var(--onyks-radius-md);
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-            scrollbar-width: thin;
-            scrollbar-color: var(--onyks-scroll-thumb) var(--onyks-scroll-track);
         }
 
-        .option {
-            padding: var(--onyks-spacing-sm) var(--onyks-spacing-md);
-            border-radius: var(--onyks-radius-md);
-            font-size: var(--onyks-size-md);
+        .option
+        {
+            padding: var(--field-padding-y) var(--field-padding-x);
+            border-radius: var(--onyks-radius-sm);
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
             cursor: pointer;
         }
 
-        .option.is-active {
+        .option.active
+        {
             background: var(--onyks-surface-1-hover);
         }
-
-        :host([size="s"]) .option { font-size: var(--onyks-size-sm); }
-        :host([size="l"]) .option { font-size: var(--onyks-size-lg); }
-        :host([size="xl"]) .option { font-size: var(--onyks-size-xl); }
-    `;
+    `];
 }
 
 declare global
 {
     interface HTMLElementTagNameMap
     {
-        'onyks-textfield': Onyks_Textfield;
+        'onyks-textfield': OnyksTextfield;
     }
 }

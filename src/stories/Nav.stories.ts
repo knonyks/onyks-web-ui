@@ -36,7 +36,7 @@ const renderNav = (args: NavArgs, c: NavContent) =>
             `)}
             ${c.actions
                 ? html`
-                    <onyks-textfield slot="end" placeholder="Search…" size="s" style="width: ${c.searchWidth ?? '220px'};"></onyks-textfield>
+                    <onyks-textfield slot="end" label="Search" hide-label type="search" icon="F52A" placeholder="Search…" size="s" style="width: ${c.searchWidth ?? '220px'};"></onyks-textfield>
                     <onyks-button slot="end" size="s" background="gray">Log in</onyks-button>
                     <onyks-button slot="end" size="s">Sign up</onyks-button>
                 `
