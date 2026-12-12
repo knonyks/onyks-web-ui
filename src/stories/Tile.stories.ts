@@ -86,6 +86,13 @@ type Story = StoryObj<TileArgs>;
 
 const tileIn = (canvasElement: HTMLElement) => canvasElement.querySelector('onyks-tile') as OnyksTile;
 
+// userEvent.keyboard sends keys to <body> when the focused element has its own shadow root, so they are sent to the tile directly
+const press = (el: HTMLElement, key: string) =>
+{
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, composed: true, cancelable: true }));
+    el.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, composed: true, cancelable: true }));
+};
+
 export const Base: Story = {
     play: async ({ canvasElement, args }) =>
     {
@@ -96,7 +103,7 @@ export const Base: Story = {
         await expect(args.onClick).toHaveBeenCalledTimes(1);
 
         el.focus();
-        await userEvent.keyboard('{Enter}');
+        press(el, 'Enter');
         await expect(args.onClick).toHaveBeenCalledTimes(2);
         await expect(el.selected).toBe(false);
         (args.onClick as ReturnType<typeof fn>).mockClear();
@@ -116,7 +123,7 @@ export const Selectable: Story = {
         await expect(args.onChange).toHaveBeenCalledTimes(1);
 
         el.focus();
-        await userEvent.keyboard(' ');
+        press(el, ' ');
         await expect(el.selected).toBe(false);
         (args.onChange as ReturnType<typeof fn>).mockClear();
         (args.onClick as ReturnType<typeof fn>).mockClear();

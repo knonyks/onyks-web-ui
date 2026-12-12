@@ -1,4 +1,4 @@
-import { LitElement, css, html, type PropertyValues } from 'lit';
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
 import type { OnyksSize } from '../utils/schemas';
 
@@ -28,6 +28,9 @@ export class OnyksCheckbox extends LitElement
 
     @property({ type: String, reflect: true })
     size: OnyksSize = 'm';
+
+    @property({ type: String, reflect: true })
+    label = '';
 
     @query('input')
     private _input!: HTMLInputElement;
@@ -120,6 +123,7 @@ export class OnyksCheckbox extends LitElement
                     .indeterminate=${this.indeterminate}
                     ?disabled=${this.disabled || this._formDisabled}
                     ?required=${this.required}
+                    aria-label=${this.label || nothing}
                     @change=${this._handleChange}
                 />
                 <span class="label" part="label">

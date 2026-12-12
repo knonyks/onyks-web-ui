@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import type { Meta, StoryObj } from '@storybook/web-components';
+import type { ArgTypes, Meta, StoryObj } from '@storybook/web-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksSelect, OnyksSelectOption } from '../components/select';
@@ -25,10 +25,17 @@ const log = (handler: (e: Event) => void) => (e: CustomEvent) =>
     handler(e);
 };
 
+// attributes, slots, methods and events of the elements used inside, shown in the table of the main element
+const OPTION_PARTS: ArgTypes = {
+    option_slot: { name: '(default)', description: 'Text of the option.', control: false, table: { category: '<onyks-select-option>', type: { summary: 'slot' } } },
+    option_value: { name: 'value', description: 'Value sent in `change` and with the form. Empty – the text of the option.', control: false, table: { category: '<onyks-select-option>', type: { summary: 'attribute' } } },
+    option_selected: { name: 'selected', description: 'The option is selected.', control: false, table: { category: '<onyks-select-option>', type: { summary: 'attribute' } } },
+    option_disabled: { name: 'disabled', description: 'The option cannot be selected.', control: false, table: { category: '<onyks-select-option>', type: { summary: 'attribute' } } }
+};
+
 const meta: Meta<SelectArgs> = {
     title: 'ONYKS WebUI/Select',
     component: 'onyks-select',
-    subcomponents: { 'onyks-select-option': 'onyks-select-option' },
     tags: ['autodocs'],
     render: (a) => html`
         <onyks-select
@@ -55,7 +62,8 @@ const meta: Meta<SelectArgs> = {
         deselectable: { description: 'Single selection: clicking the selected option clears it.', control: 'boolean', table: { category: 'properties' } },
         size: { control: { type: 'select' }, options: OnyksSchemas.size, table: { category: 'properties' } },
         label: { description: 'Accessible name. Or point `aria-labelledby` at a visible label.', control: 'text', table: { category: 'properties' } },
-        onChange: { name: 'change', description: 'The user changed the selection. `detail: { value, option, selected }`; `value` is a string, or an array with `multiple`.', table: { category: 'events' } }
+        onChange: { name: 'change', description: 'The user changed the selection. `detail: { value, option, selected }`; `value` is a string, or an array with `multiple`.', table: { category: 'events' } },
+        ...OPTION_PARTS
     },
     args: {
         multiple: false,

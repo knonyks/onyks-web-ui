@@ -200,7 +200,7 @@ export function jsValue(value: unknown, depth = 0): string
 
         const flat = open + items.join(', ') + close;
 
-        return pad.length + flat.length <= 100 && !flat.includes('\n')
+        return pad.length + flat.length <= MAX_LINE && !flat.includes('\n')
             ? flat
             : `${open.trim()}\n${items.map((i) => pad + INDENT + i).join(',\n')}\n${pad}${close.trim()}`;
     }
@@ -226,5 +226,7 @@ function indentScript(lines: string[])
 export function withScript(code: string, script: string[])
 {
     const markup = parse(code).filter((n) => !(n instanceof HTMLScriptElement)).flatMap((node) => print(node, 0));
-    return [...markup, '', '<script>', ...indentScript(script.flatMap((l) => l.split('\n'))), '</script>'].join('\n');
+    const lines = script.flatMap((l) => l.split('\n'));
+    const open = lines.some((l) => l.startsWith('import ')) ? '<script type="module">' : '<script>';
+    return [...markup, '', open, ...indentScript(lines), '</script>'].join('\n');
 }
