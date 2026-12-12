@@ -14,19 +14,6 @@ type AvatarArgs = {
 
 const SHREK = 'https://static.wikia.nocookie.net/dreamworks/images/6/67/Shrek_Profile.jpg/revision/latest/thumbnail/width/360/height/360?cb=20231223041813';
 
-const code = (a: Partial<AvatarArgs>) =>
-{
-    const attrs = [
-        a.src ? `src="${a.src}"` : '',
-        a.alt ? `alt="${a.alt}"` : '',
-        a.emoji ? `emoji="${a.emoji}"` : '',
-        a.size && a.size !== 'm' ? `size="${a.size}"` : '',
-        a.shape && a.shape !== 'circle' ? `shape="${a.shape}"` : ''
-    ].filter(Boolean).join(' ');
-
-    return `<onyks-avatar${attrs ? ' ' + attrs : ''}></onyks-avatar>`;
-};
-
 const meta: Meta<AvatarArgs> = {
     title: 'ONYKS WebUI/Avatar',
     component: 'onyks-avatar',
@@ -58,9 +45,6 @@ const meta: Meta<AvatarArgs> = {
         docs: {
             description: {
                 component: 'A user picture: an image, or else an emoji, or else a person icon. If the image fails to load, the emoji or icon is shown instead.'
-            },
-            source: {
-                transform: (_c: string, ctx: { args: AvatarArgs }) => code(ctx.args)
             }
         }
     }
@@ -98,13 +82,7 @@ const ALL = [
 export const SizesAndShapes: Story = {
     name: 'Sizes and shapes',
     parameters: {
-        controls: { disable: true },
-        docs: {
-            source: {
-                code: OnyksSchemas.size.map((size) => code({ src: SHREK, alt: 'Shrek', size })).join('\n')
-                    + '\n' + code({ src: SHREK, alt: 'Shrek', shape: 'square', size: 'l' })
-            }
-        }
+        controls: { disable: true }
     },
     render: () => html`
         <div style="display: grid; gap: 16px;">

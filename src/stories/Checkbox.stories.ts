@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/web-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksCheckbox } from '../components/checkbox';
+import { withScript } from './source';
 
 type CheckboxArgs = {
     label: string;
@@ -12,19 +13,6 @@ type CheckboxArgs = {
     required: boolean;
     size: string;
     onChange: (e: Event) => void;
-};
-
-const code = (a: Partial<CheckboxArgs>) =>
-{
-    const attrs = [
-        a.checked ? 'checked' : '',
-        a.indeterminate ? 'indeterminate' : '',
-        a.disabled ? 'disabled' : '',
-        a.required ? 'required' : '',
-        a.size && a.size !== 'm' ? `size="${a.size}"` : ''
-    ].filter(Boolean).join(' ');
-
-    return `<onyks-checkbox${attrs ? ' ' + attrs : ''}>${a.label ?? ''}</onyks-checkbox>`;
 };
 
 const meta: Meta<CheckboxArgs> = {
@@ -68,9 +56,6 @@ const meta: Meta<CheckboxArgs> = {
         docs: {
             description: {
                 component: 'Checkbox with a clickable label. Works in forms: with `name` it sends `value` (default `on`) when checked.'
-            },
-            source: {
-                transform: (_c: string, ctx: { args: CheckboxArgs }) => code(ctx.args)
             }
         }
     }
@@ -100,19 +85,7 @@ export const Base: Story = {
 
 export const States: Story = {
     parameters: {
-        controls: { disable: true },
-        docs: {
-            source: {
-                code: [
-                    code({ label: 'Unchecked' }),
-                    code({ label: 'Checked', checked: true }),
-                    code({ label: 'Indeterminate', indeterminate: true }),
-                    code({ label: 'Disabled', disabled: true }),
-                    code({ label: 'Disabled and checked', disabled: true, checked: true }),
-                    code({ checked: true })
-                ].join('\n')
-            }
-        }
+        controls: { disable: true }
     },
     render: () => html`
         <div style="display: grid; gap: 10px; justify-items: start;">
@@ -128,8 +101,7 @@ export const States: Story = {
 
 export const Sizes: Story = {
     parameters: {
-        controls: { disable: true },
-        docs: { source: { code: OnyksSchemas.size.map((size) => code({ label: `Size ${size}`, checked: true, size })).join('\n') } }
+        controls: { disable: true }
     },
     render: () => html`
         <div style="display: flex; gap: 20px; align-items: center; flex-wrap: wrap;">
@@ -142,7 +114,24 @@ export const SelectAll: Story = {
     name: 'Select all (indeterminate)',
     parameters: {
         controls: { disable: true },
-        docs: { description: { story: 'The top checkbox shows a dash when only some items are checked.' } }
+        docs: {
+            description: { story: 'The top checkbox shows a dash when only some items are checked.' },
+            source: {
+                transform: (code: string) => withScript(code, [
+                    'const all = document.querySelector(\'.all\');',
+                    'const items = [...document.querySelectorAll(\'.item\')];',
+                    '',
+                    'all.addEventListener(\'change\', () => items.forEach((item) => item.checked = all.checked));',
+                    '',
+                    'all.parentElement.addEventListener(\'change\', () =>',
+                    '{',
+                    '    const count = items.filter((item) => item.checked).length;',
+                    '    all.checked = count === items.length;',
+                    '    all.indeterminate = count > 0 && count < items.length;',
+                    '});'
+                ])
+            }
+        }
     },
     render: () =>
     {
@@ -192,18 +181,7 @@ export const SelectAll: Story = {
 export const InForm: Story = {
     name: 'In a form',
     parameters: {
-        controls: { disable: true },
-        docs: {
-            source: {
-                code: [
-                    '<form>',
-                    '    <onyks-checkbox name="newsletter" value="yes">Send me the newsletter</onyks-checkbox>',
-                    '    <onyks-checkbox name="terms" required>I accept the terms</onyks-checkbox>',
-                    '    <onyks-button type="submit">Sign up</onyks-button>',
-                    '</form>'
-                ].join('\n')
-            }
-        }
+        controls: { disable: true }
     },
     render: () => html`
         <form

@@ -48,51 +48,9 @@ const renderNav = (args: NavArgs, c: NavContent) =>
     return c.wrapper ? html`<div style=${c.wrapper}>${nav}</div>` : nav;
 };
 
-const indent = (lines: string[], depth: number) => lines.map((line) => (line ? '    '.repeat(depth) + line : line));
-
-const navCode = (args: NavArgs, c: NavContent) =>
-{
-    const attrs = [
-        `size="${args.size}"`,
-        `mobile-breakpoint="${args['mobile-breakpoint']}"`,
-        `collapse="${args.collapse}"`,
-        `align="${args.align}"`
-    ].join(' ');
-
-    const body = [
-        `<img slot="start" src="logo.png" alt="ONYKS" style="${LOGO_STYLE}" />`,
-        '',
-        ...Array.from({ length: c.links }, (_, i) => `<a slot="nav" href="#"${i === 0 ? ' selected' : ''}>Element No. ${i + 1}</a>`),
-        ...(c.actions
-            ? [
-                '',
-                `<onyks-textfield slot="end" placeholder="Search…" size="s" style="width: ${c.searchWidth ?? '220px'};"></onyks-textfield>`,
-                '<onyks-button slot="end" size="s" background="gray">Log in</onyks-button>',
-                '<onyks-button slot="end" size="s">Sign up</onyks-button>'
-            ]
-            : []),
-        ...(c.persistent ? ['', '<onyks-avatar slot="persistent" size="s" emoji="🦊"></onyks-avatar>'] : [])
-    ];
-
-    const nav = [`<onyks-nav ${attrs}>`, ...indent(body, 1), '</onyks-nav>'];
-
-    const lines = c.wrapper ? [`<div style="${c.wrapper}">`, ...indent(nav, 1), '</div>'] : nav;
-
-    return lines.join('\n');
-};
-
 const story = (content: NavContent, extra: Story = {}): Story => ({
     ...extra,
-    render: (args) => renderNav(args, content),
-    parameters: {
-        ...extra.parameters,
-        docs: {
-            ...extra.parameters?.docs,
-            source: {
-                transform: (_code: string, ctx: { args: NavArgs }) => navCode(ctx.args, content)
-            }
-        }
-    }
+    render: (args) => renderNav(args, content)
 });
 
 const getNav = (canvasElement: HTMLElement) => canvasElement.querySelector('onyks-nav') as OnyksNav;

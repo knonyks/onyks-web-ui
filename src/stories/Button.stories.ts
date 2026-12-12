@@ -18,19 +18,6 @@ type ButtonArgs = {
     onClick: (e: Event) => void;
 };
 
-const attrs = (a: ButtonArgs) => [
-    a.size !== 'm' ? `size="${a.size}"` : '',
-    a.background !== 'accent' ? `background="${a.background}"` : '',
-    a.variant !== 'solid' ? `variant="${a.variant}"` : '',
-    a.type !== 'button' && !a.href ? `type="${a.type}"` : '',
-    a.href ? `href="${a.href}"` : '',
-    a.icon ? `icon="${a.icon}"` : '',
-    a.disabled ? 'disabled' : '',
-    a.loading ? 'loading' : '',
-    a.animated ? 'animated' : '',
-    a.block ? 'block' : ''
-].filter(Boolean).join(' ');
-
 const meta: Meta<ButtonArgs> = {
     title: 'ONYKS WebUI/Button',
     component: 'onyks-button',
@@ -77,17 +64,6 @@ const meta: Meta<ButtonArgs> = {
         animated: false,
         block: false,
         onClick: fn()
-    },
-    parameters: {
-        docs: {
-            source: {
-                transform: (_code: string, ctx: { args: ButtonArgs }) =>
-                {
-                    const a = attrs(ctx.args);
-                    return `<onyks-button${a ? ' ' + a : ''}>${ctx.args.text}</onyks-button>`;
-                }
-            }
-        }
     }
 };
 
@@ -110,17 +86,7 @@ export const WithIcon: Story = {
 
 export const Variants: Story = {
     parameters: {
-        controls: { include: ['size', 'background'] },
-        docs: {
-            source: {
-                code: [
-                    '<onyks-button>Solid</onyks-button>',
-                    '<onyks-button variant="outline">Outline</onyks-button>',
-                    '<onyks-button variant="ghost">Ghost</onyks-button>',
-                    '<onyks-button icon="F3E5" label="Settings"></onyks-button>'
-                ].join('\n')
-            }
-        }
+        controls: { include: ['size', 'background'] }
     },
     render: (a) => html`
         <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
@@ -152,15 +118,6 @@ export const InForm: Story = {
         docs: {
             description: {
                 story: '`type="submit"` submits the surrounding form (with validation and `name`/`value`), `type="reset"` resets it.'
-            },
-            source: {
-                code: [
-                    '<form>',
-                    '    <input name="email" type="email" required placeholder="E-mail" />',
-                    '    <onyks-button type="reset" variant="outline" background="gray">Reset</onyks-button>',
-                    '    <onyks-button type="submit" name="action" value="subscribe">Subscribe</onyks-button>',
-                    '</form>'
-                ].join('\n')
             }
         }
     },

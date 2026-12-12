@@ -22,20 +22,6 @@ const SPACING = ['none', 's', 'm', 'l', 'xl'];
 const IMAGE = 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=800&q=70';
 const TEXT = 'A quiet valley at sunrise. Cards group related content and actions about a single subject.';
 
-const attrs = (a: Partial<CardArgs>) => [
-    a.heading ? `heading="${a.heading}"` : '',
-    a.subheading ? `subheading="${a.subheading}"` : '',
-    a['heading-size'] && a['heading-size'] !== 'm' ? `heading-size="${a['heading-size']}"` : '',
-    a.size && a.size !== 'm' ? `size="${a.size}"` : '',
-    a.variant && a.variant !== 'default' ? `variant="${a.variant}"` : '',
-    a.orientation && a.orientation !== 'vertical' ? `orientation="${a.orientation}"` : '',
-    a.padding && a.padding !== 'm' ? `padding="${a.padding}"` : '',
-    a.gap && a.gap !== 'm' ? `gap="${a.gap}"` : '',
-    a.elevation ? `elevation="${a.elevation}"` : '',
-    a.animated ? 'animated' : '',
-    a.href ? `href="${a.href}"` : ''
-].filter(Boolean).join(' ');
-
 const meta: Meta<CardArgs> = {
     title: 'ONYKS WebUI/Card',
     component: 'onyks-card',
@@ -86,9 +72,6 @@ const meta: Meta<CardArgs> = {
         docs: {
             description: {
                 component: 'Groups content about one subject. Slots: `media` (image on the edge), `header`, default (content) and `footer` (actions).'
-            },
-            source: {
-                transform: (_c: string, ctx: { args: CardArgs }) => `<onyks-card ${attrs(ctx.args)}>\n    ${TEXT}\n</onyks-card>`
             }
         }
     }
@@ -99,19 +82,9 @@ type Story = StoryObj<CardArgs>;
 
 export const Base: Story = {};
 
-const FULL_CODE = [
-    '<onyks-card heading="Mountain valley" subheading="Tatra National Park" elevation="1">',
-    `    <img slot="media" src="${IMAGE}" alt="Valley at sunrise" />`,
-    `    ${TEXT}`,
-    '    <onyks-button slot="footer">Book a trip</onyks-button>',
-    '    <onyks-button slot="footer" variant="ghost">Details</onyks-button>',
-    '</onyks-card>'
-].join('\n');
-
 export const WithMediaAndFooter: Story = {
     name: 'With image and actions',
     args: { heading: 'Mountain valley', subheading: 'Tatra National Park', elevation: 1 },
-    parameters: { docs: { source: { code: FULL_CODE } } },
     render: (a) => html`
         <onyks-card
             style="max-width: 360px;"
@@ -156,8 +129,7 @@ export const Grid: Story = {
     parameters: {
         controls: { disable: true },
         docs: {
-            description: { story: 'With `href` the whole card is a link. In a grid, cards in a row stretch to the same height.' },
-            source: { code: '<onyks-card heading="Getting started" subheading="5 min read" href="#" animated>…</onyks-card>' }
+            description: { story: 'With `href` the whole card is a link. In a grid, cards in a row stretch to the same height.' }
         }
     },
     render: () => html`
@@ -179,8 +151,7 @@ export const Grid: Story = {
 
 export const Variants: Story = {
     parameters: {
-        controls: { disable: true },
-        docs: { source: { code: ['default', 'outline', 'filled'].map((v) => `<onyks-card heading="${v}" variant="${v}">Content</onyks-card>`).join('\n') } }
+        controls: { disable: true }
     },
     render: () => html`
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">

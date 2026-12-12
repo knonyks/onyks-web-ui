@@ -5,6 +5,7 @@ import { GLOBALS_UPDATED, SET_GLOBALS } from 'storybook/internal/core-events';
 import { themes } from 'storybook/theming';
 import { createElement, useEffect, useState, type PropsWithChildren } from 'react';
 import { uiBase, type UiBase } from './ui-theme';
+import { prettySource } from '../src/stories/source';
 import '../src/index.ts';
 
 // Docs pages follow the component theme from the toolbar, like the rest of the UI (see manager.ts)
@@ -59,7 +60,11 @@ const preview: Preview = {
             test: 'todo'
         },
         docs: {
-            container: ThemedDocsContainer
+            container: ThemedDocsContainer,
+            // "Show code" is the rendered story, so it always matches the example
+            source: {
+                transform: (code: string) => prettySource(code)
+            }
         }
     },
     globalTypes:

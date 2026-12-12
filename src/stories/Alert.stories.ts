@@ -14,14 +14,6 @@ type AlertArgs = {
     onClose: (e: Event) => void;
 };
 
-const attrs = (a: AlertArgs) => [
-    `type="${a.type}"`,
-    a.variant !== 'soft' ? `variant="${a.variant}"` : '',
-    a.size !== 'm' ? `size="${a.size}"` : '',
-    a.heading ? `heading="${a.heading}"` : '',
-    a.closable ? 'closable' : ''
-].filter(Boolean).join(' ');
-
 const meta: Meta<AlertArgs> = {
     title: 'ONYKS WebUI/Alert',
     component: 'onyks-alert',
@@ -58,9 +50,6 @@ const meta: Meta<AlertArgs> = {
         docs: {
             description: {
                 component: 'A message box for feedback. Slots: default (message), `heading`, `icon` (custom icon) and `actions` (buttons under the message). Use `icon="none"` to hide the icon.'
-            },
-            source: {
-                transform: (_code: string, ctx: { args: AlertArgs }) => `<onyks-alert ${attrs(ctx.args)}>${ctx.args.text}</onyks-alert>`
             }
         }
     }
@@ -86,8 +75,7 @@ export const Error: Story = {
 export const AllTypes: Story = {
     name: 'All types and variants',
     parameters: {
-        controls: { include: ['size'] },
-        docs: { source: { code: ['<onyks-alert type="info">…</onyks-alert>', '<onyks-alert type="success" variant="solid">…</onyks-alert>', '<onyks-alert type="warning" variant="outline">…</onyks-alert>'].join('\n') } }
+        controls: { include: ['size'] }
     },
     render: (a) => html`
         <div style="display: grid; gap: 12px;">
@@ -105,19 +93,6 @@ export const AllTypes: Story = {
 export const WithHeadingAndActions: Story = {
     name: 'With heading and actions',
     args: { type: 'warning', heading: 'Unsaved changes', text: 'You have unsaved changes in 3 files. Save them before leaving this page.', closable: true },
-    parameters: {
-        docs: {
-            source: {
-                transform: (_code: string, ctx: { args: AlertArgs }) => [
-                    `<onyks-alert ${attrs(ctx.args)}>`,
-                    `    ${ctx.args.text}`,
-                    '    <onyks-button slot="actions" size="s" background="warning">Save all</onyks-button>',
-                    '    <onyks-button slot="actions" size="s" variant="solid" background="gray">Discard</onyks-button>',
-                    '</onyks-alert>'
-                ].join('\n')
-            }
-        }
-    },
     render: (a) => html`
         <onyks-alert type=${a.type} variant=${a.variant} size=${a.size} heading=${a.heading} ?closable=${a.closable} @close=${a.onClose}>
             ${a.text}

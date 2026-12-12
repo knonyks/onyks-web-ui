@@ -24,26 +24,6 @@ type UploadArgs = {
 
 const SPACING = ['s', 'm', 'l', 'xl'];
 
-const code = (a: Partial<UploadArgs>) =>
-{
-    const attrs = [
-        a.size && a.size !== 'm' ? `size="${a.size}"` : '',
-        a.radius && a.radius !== 'm' ? `radius="${a.radius}"` : '',
-        a.padding && a.padding !== 'm' ? `padding="${a.padding}"` : '',
-        a.multiple ? 'multiple' : '',
-        a.disabled ? 'disabled' : '',
-        a.required ? 'required' : '',
-        a.accept ? `accept="${a.accept}"` : '',
-        a['max-size'] ? `max-size="${a['max-size']}"` : '',
-        a['max-files'] ? `max-files="${a['max-files']}"` : '',
-        a.message && a.message !== meta.args!.message ? `message="${a.message}"` : '',
-        a.hint ? `hint="${a.hint}"` : '',
-        a['hide-list'] ? 'hide-list' : ''
-    ].filter(Boolean).join(' ');
-
-    return `<onyks-file-upload${attrs ? ' ' + attrs : ''}></onyks-file-upload>`;
-};
-
 const log = (name: string, handler: (e: Event) => void) => (e: Event) =>
 {
     // eslint-disable-next-line no-console
@@ -117,9 +97,6 @@ Drop zone for choosing files, with a list of chosen files. Works with the keyboa
 
 Methods: \`open()\`, \`addFiles(files)\`, \`removeFile(fileOrIndex)\`, \`reset()\`. The \`files\` property is a \`FileList\`, like on \`<input type="file">\`.
 `
-            },
-            source: {
-                transform: (_c: string, ctx: { args: UploadArgs }) => code(ctx.args)
             }
         }
     }
@@ -213,17 +190,7 @@ export const Keyboard: Story = {
 export const InForm: Story = {
     name: 'In a form',
     parameters: {
-        controls: { disable: true },
-        docs: {
-            source: {
-                code: [
-                    '<form>',
-                    '    <onyks-file-upload name="attachments" multiple required></onyks-file-upload>',
-                    '    <onyks-button type="submit">Send</onyks-button>',
-                    '</form>'
-                ].join('\n')
-            }
-        }
+        controls: { disable: true }
     },
     render: () => html`
         <form

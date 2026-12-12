@@ -15,21 +15,6 @@ type CalendarArgs = {
     onChange: (e: Event) => void;
 };
 
-const code = (a: Partial<CalendarArgs>) =>
-{
-    const attrs = [
-        a.value ? `value="${a.value}"` : '',
-        a.min ? `min="${a.min}"` : '',
-        a.max ? `max="${a.max}"` : '',
-        a.size && a.size !== 'l' ? `size="${a.size}"` : '',
-        a.locale ? `locale="${a.locale}"` : '',
-        a['first-day-of-week'] !== undefined ? `first-day-of-week="${a['first-day-of-week']}"` : '',
-        a.disabled ? 'disabled' : ''
-    ].filter(Boolean).join(' ');
-
-    return `<onyks-calendar${attrs ? ' ' + attrs : ''}></onyks-calendar>`;
-};
-
 const meta: Meta<CalendarArgs> = {
     title: 'ONYKS WebUI/Calendar',
     component: 'onyks-calendar',
@@ -80,9 +65,6 @@ Date picker. Works in forms (\`name\`), with the keyboard and with screen reader
 **Keyboard:** arrows move by day / week, Home / End go to the start / end of the week,
 Page Up / Page Down change the month (with Shift: the year), Enter or Space selects.
 `
-            },
-            source: {
-                transform: (_c: string, ctx: { args: CalendarArgs }) => code(ctx.args)
             }
         }
     }
@@ -135,17 +117,7 @@ export const Polish: Story = {
 export const InForm: Story = {
     name: 'In a form',
     parameters: {
-        controls: { disable: true },
-        docs: {
-            source: {
-                code: [
-                    '<form>',
-                    '    <onyks-calendar name="date" value="2026-12-10"></onyks-calendar>',
-                    '    <onyks-button type="submit">Book</onyks-button>',
-                    '</form>'
-                ].join('\n')
-            }
-        }
+        controls: { disable: true }
     },
     render: () => html`
         <form
@@ -174,8 +146,7 @@ export const InForm: Story = {
 
 export const Sizes: Story = {
     parameters: {
-        controls: { disable: true },
-        docs: { source: { code: OnyksSchemas.size.map((size) => code({ value: '2026-12-10', size })).join('\n') } }
+        controls: { disable: true }
     },
     render: () => html`
         <div style="display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap;">

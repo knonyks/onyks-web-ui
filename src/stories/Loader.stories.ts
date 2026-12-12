@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/web-components';
 import { expect, userEvent, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksLoader } from '../components/loader';
+import { withScript } from './source';
 
 type LoaderArgs = {
     loading: boolean;
@@ -11,13 +12,6 @@ type LoaderArgs = {
     text: string;
     delay: number;
 };
-
-const attrs = (a: LoaderArgs) => [
-    a.loading ? 'loading' : '',
-    a.size !== 'm' ? `size="${a.size}"` : '',
-    a.label !== 'Loading' ? `label="${a.label}"` : '',
-    a.delay ? `delay="${a.delay}"` : ''
-].filter(Boolean).join(' ');
 
 const content = html`
     <onyks-container type="grid" cols="2" gap="m">
@@ -58,14 +52,6 @@ A loading overlay with a spinner. It covers its **parent**, which needs \`positi
 While loading, the parent gets \`aria-busy="true"\` and the \`label\` is announced. \`reset-scroll\` scrolls the window (or the \`scroll-container\` selector) to the top when loading ends.
 The spinner colour can be changed with \`--onyks-loader-color\`.
 `
-            },
-            source: {
-                transform: (_code: string, ctx: { args: LoaderArgs }) => [
-                    '<div style="position: relative;">',
-                    `    <onyks-loader ${attrs(ctx.args)}>${ctx.args.text}</onyks-loader>`,
-                    '    <!-- content -->',
-                    '</div>'
-                ].join('\n')
             }
         }
     }
@@ -113,19 +99,16 @@ export const Interactive: Story = {
         docs: {
             description: { story: 'Click the button to load for two seconds.' },
             source: {
-                code: [
-                    '<div style="position: relative;">',
-                    '    <onyks-loader id="loader"></onyks-loader>',
-                    '    <!-- content -->',
-                    '</div>',
+                transform: (code: string) => withScript(code, [
+                    'const loader = document.querySelector(\'onyks-loader\');',
                     '',
-                    '<script>',
-                    '    const loader = document.querySelector(\'#loader\');',
+                    'document.querySelector(\'onyks-button\').addEventListener(\'click\', async () =>',
+                    '{',
                     '    loader.loading = true;',
-                    '    await loadData();',
+                    '    await loadData(); // your request',
                     '    loader.loading = false;',
-                    '</script>'
-                ].join('\n')
+                    '});'
+                ])
             }
         }
     },
@@ -163,7 +146,17 @@ export const FullPage: Story = {
         controls: { include: ['size', 'text'] },
         docs: {
             description: { story: 'Covers the whole window for two seconds and blocks scrolling.' },
-            source: { code: '<onyks-loader full-page loading>Signing in…</onyks-loader>' }
+            source: {
+                transform: (code: string) => withScript(code, [
+                    'const loader = document.querySelector(\'onyks-loader\');',
+                    '',
+                    'document.querySelector(\'onyks-button\').addEventListener(\'click\', () =>',
+                    '{',
+                    '    loader.loading = true;',
+                    '    setTimeout(() => loader.loading = false, 2000);',
+                    '});'
+                ])
+            }
         }
     },
     args: { loading: false, text: 'Signing in…' },

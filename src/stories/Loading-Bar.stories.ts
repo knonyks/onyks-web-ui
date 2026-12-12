@@ -1,8 +1,9 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { expect, fn, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksLoadingBar } from '../components/loading-bar';
+import { withScript } from './source';
 
 type BarArgs = {
     value: number;
@@ -18,25 +19,13 @@ type BarArgs = {
     onComplete: (e: Event) => void;
 };
 
-const attrs = (a: BarArgs) => [
-    a.indeterminate ? 'indeterminate' : `value="${a.value}"`,
-    a.max !== 100 && !a.indeterminate ? `max="${a.max}"` : '',
-    a.background !== 'accent' ? `background="${a.background}"` : '',
-    a.size !== 'm' ? `size="${a.size}"` : '',
-    a.radius !== 'xl' ? `radius="${a.radius}"` : '',
-    a.striped ? 'striped' : '',
-    a.striped && a.animated ? 'animated' : '',
-    a['show-value'] && !a.indeterminate ? 'show-value' : '',
-    a.label !== 'Progress' ? `label="${a.label}"` : ''
-].filter(Boolean).join(' ');
-
 const meta: Meta<BarArgs> = {
     title: 'ONYKS WebUI/Loading Bar',
     component: 'onyks-loading-bar',
     tags: ['autodocs'],
     render: (a) => html`
         <onyks-loading-bar
-            value=${a.value}
+            value=${a.indeterminate ? nothing : a.value}
             max=${a.max}
             ?indeterminate=${a.indeterminate}
             background=${a.background}
@@ -84,9 +73,6 @@ const meta: Meta<BarArgs> = {
         docs: {
             description: {
                 component: 'A progress bar. It is exposed to screen readers as `role="progressbar"` with the current percentage. Use `indeterminate` when the progress is unknown.'
-            },
-            source: {
-                transform: (_code: string, ctx: { args: BarArgs }) => `<onyks-loading-bar ${attrs(ctx.args)}></onyks-loading-bar>`
             }
         }
     }
@@ -152,19 +138,23 @@ export const Simulation: Story = {
         docs: {
             description: { story: 'Click the button to see the bar follow `value` and fire `complete` at the end.' },
             source: {
-                code: [
-                    '<onyks-loading-bar id="bar" value="0" show-value label="Downloading"></onyks-loading-bar>',
+                transform: (code: string) => withScript(code, [
+                    'const bar = document.querySelector(\'onyks-loading-bar\');',
+                    'let timer;',
                     '',
-                    '<script>',
-                    '    const bar = document.querySelector(\'#bar\');',
-                    '    const timer = setInterval(() => bar.value = Math.min(100, bar.value + 10), 300);',
-                    '    bar.addEventListener(\'complete\', () =>',
-                    '    {',
-                    '        clearInterval(timer);',
-                    '        bar.background = \'success\';',
-                    '    });',
-                    '</script>'
-                ].join('\n')
+                    'document.querySelector(\'onyks-button\').addEventListener(\'click\', () =>',
+                    '{',
+                    '    clearInterval(timer);',
+                    '    bar.value = 0;',
+                    '    timer = setInterval(() => bar.value = Math.min(100, bar.value + 10), 300);',
+                    '});',
+                    '',
+                    'bar.addEventListener(\'complete\', () =>',
+                    '{',
+                    '    clearInterval(timer);',
+                    '    bar.background = \'success\';',
+                    '});'
+                ])
             }
         }
     },

@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/web-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksCodeBlock } from '../components/code';
+import { jsString, prettySource, withScript } from './source';
 
 type CodeArgs = {
     content: string;
@@ -79,27 +80,9 @@ const meta: Meta<CodeArgs> = {
                 component: 'Highlighted code with line numbers and a copy button. Colours follow the light or dark theme; override them with `--onyks-code-background`, `--onyks-code-header`, `--onyks-code-border` and `--onyks-code-color`. Limit the height with `--onyks-code-max-height`.'
             },
             source: {
-                transform: (_c: string, ctx: { args: CodeArgs }) =>
-                {
-                    const a = ctx.args;
-                    const attrs = [
-                        `language="${a.language}"`,
-                        a.heading ? `heading="${a.heading}"` : '',
-                        a['heading-size'] !== 'm' ? `heading-size="${a['heading-size']}"` : '',
-                        a.size !== 'm' ? `size="${a.size}"` : '',
-                        a['line-numbers'] ? '' : 'line-numbers="false"',
-                        a.wrap ? 'wrap' : '',
-                        a['no-copy'] ? 'no-copy' : ''
-                    ].filter(Boolean).join(' ');
-
-                    return [
-                        `<onyks-code-block id="code" ${attrs}></onyks-code-block>`,
-                        '',
-                        '<script>',
-                        `    document.querySelector('#code').content = ${JSON.stringify(a.content.split('\n').slice(0, 3).join('\n') + '\n…')};`,
-                        '</script>'
-                    ].join('\n');
-                }
+                transform: (code: string, ctx: { args: CodeArgs }) => withScript(code, [
+                    `document.querySelector('onyks-code-block').content = ${jsString(ctx.args.content)};`
+                ])
             }
         }
     }
@@ -137,15 +120,7 @@ export const HtmlFromTemplate: Story = {
         controls: { disable: true },
         docs: {
             description: { story: 'Put HTML in a `<template>` so the browser does not render it; the common indentation is removed.' },
-            source: {
-                code: [
-                    '<onyks-code-block language="html" heading="index.html">',
-                    '    <template>',
-                    '        <onyks-button background="green">Save</onyks-button>',
-                    '    </template>',
-                    '</onyks-code-block>'
-                ].join('\n')
-            }
+            source: { transform: (code: string) => prettySource(code) }
         }
     },
     render: () => html`

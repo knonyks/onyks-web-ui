@@ -1,8 +1,9 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import type { OnyksDialog } from '../components/dialog';
+import { withScript } from './source';
 
 type DialogArgs = {
     heading: string;
@@ -22,22 +23,16 @@ type DialogExample = {
     content: string[];
     footer?: string[];
     attrs?: Partial<DialogArgs>;
+    script?: string[];
 };
 
-const attrList = (args: DialogArgs) => [
-    args.heading ? `heading="${args.heading}"` : '',
-    args.size !== 'm' ? `size="${args.size}"` : '',
-    args.closable ? '' : 'closable="false"',
-    args.persistent ? 'persistent' : '',
-    args['no-scroll-lock'] ? 'no-scroll-lock' : ''
-].filter(Boolean);
-
-const renderDialog = (args: DialogArgs, ex: DialogExample) => html`
+const renderDialog = (args: DialogArgs, ex: DialogExample, className?: string) => html`
     <onyks-button @click=${(e: Event) => ((e.currentTarget as HTMLElement).nextElementSibling as OnyksDialog).show()}>${ex.trigger}</onyks-button>
     <onyks-dialog
+        class=${className ?? nothing}
         heading=${args.heading}
         size=${args.size}
-        .closable=${args.closable}
+        closable=${args.closable ? nothing : 'false'}
         ?persistent=${args.persistent}
         ?no-scroll-lock=${args['no-scroll-lock']}
         @open=${args.onOpen}
@@ -48,30 +43,16 @@ const renderDialog = (args: DialogArgs, ex: DialogExample) => html`
     </onyks-dialog>
 `;
 
-const codeFor = (args: DialogArgs, ex: DialogExample) =>
-{
-    const attrs = attrList(args).join(' ');
-    const lines = [
-        `<onyks-button onclick="document.querySelector('#dialog').show()">${ex.trigger}</onyks-button>`,
-        '',
-        `<onyks-dialog id="dialog"${attrs ? ' ' + attrs : ''}>`,
-        ...ex.content.map((l) => `    ${l}`),
-        ...(ex.footer ? ['', ...ex.footer.map((l) => `    ${l}`)] : []),
-        '</onyks-dialog>'
-    ];
-
-    lines.push(
-        '',
-        '<script>',
-        '    document.querySelector(\'#dialog\').addEventListener(\'close\', (e) =>',
-        '    {',
-        '        console.log(e.detail.reason, e.detail.returnValue); // e.g. "button", "confirm"',
-        '    });',
-        '</script>'
-    );
-
-    return lines.join('\n');
-};
+const SCRIPT = [
+    'const dialog = document.querySelector(\'onyks-dialog\');',
+    '',
+    'document.querySelector(\'onyks-button\').addEventListener(\'click\', () => dialog.show());',
+    '',
+    'dialog.addEventListener(\'close\', (e) =>',
+    '{',
+    '    console.log(e.detail.reason, e.detail.returnValue); // e.g. "button", "confirm"',
+    '});'
+];
 
 const example = (ex: DialogExample, extra: Story = {}): Story => ({
     render: (args) => renderDialog(args, ex),
@@ -82,7 +63,7 @@ const example = (ex: DialogExample, extra: Story = {}): Story => ({
         docs: {
             ...extra.parameters?.docs,
             source: {
-                transform: (_code: string, ctx: { args: DialogArgs }) => codeFor(ctx.args, ex)
+                transform: (code: string) => withScript(code, [...SCRIPT, ...(ex.script ?? [])])
             }
         }
     }
@@ -237,7 +218,17 @@ export const PreventClose: Story = example(
             '<onyks-textfield label="Name" placeholder="Name" value="Ada Lovelace" style="width: 100%;" autofocus></onyks-textfield>'
         ],
         footer: FOOTER,
-        attrs: { heading: 'Edit profile' }
+        attrs: { heading: 'Edit profile' },
+        script: [
+            '',
+            'dialog.addEventListener(\'request-close\', (e) =>',
+            '{',
+            '    if (e.detail.reason !== \'button\')',
+            '    {',
+            '        e.preventDefault(); // only the footer buttons close it',
+            '    }',
+            '});'
+        ]
     },
     {
         name: 'Prevent closing',
@@ -306,24 +297,24 @@ export const NoHeader: Story = example(
     { name: 'Without header' }
 );
 
+const PARTS: DialogExample = {
+    trigger: 'Open styled dialog',
+    content: ['<p>Style the dialog from outside with <code>::part()</code>: <code>dialog</code>, <code>header</code>, <code>title</code>, <code>close-button</code>, <code>content</code> and <code>footer</code>.</p>'],
+    footer: FOOTER,
+    attrs: { heading: 'Styled with ::part()' }
+};
+
 export const CustomParts: Story = example(
-    {
-        trigger: 'Open styled dialog',
-        content: ['<p>Style the dialog from outside with <code>::part()</code>: <code>dialog</code>, <code>header</code>, <code>title</code>, <code>close-button</code>, <code>content</code> and <code>footer</code>.</p>'],
-        footer: FOOTER,
-        attrs: { heading: 'Styled with ::part()' }
-    },
+    PARTS,
     {
         name: 'Styling with parts',
-        decorators: [
-            (story) => html`
-                <style>
-                    #styled onyks-dialog::part(dialog) { border: 2px solid var(--onyks-accent); }
-                    #styled onyks-dialog::part(header) { background: var(--onyks-accent); color: var(--onyks-on-accent); padding-bottom: 20px; }
-                    #styled onyks-dialog::part(content) { padding-top: 20px; }
-                </style>
-                <div id="styled">${story()}</div>
-            `
-        ]
+        render: (args) => html`
+            <style>
+                .styled::part(dialog) { border: 2px solid var(--onyks-accent); }
+                .styled::part(header) { background: var(--onyks-accent); color: var(--onyks-on-accent); padding-bottom: 20px; }
+                .styled::part(content) { padding-top: 20px; }
+            </style>
+            ${renderDialog(args, PARTS, 'styled')}
+        `
     }
 );

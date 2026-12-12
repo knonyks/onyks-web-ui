@@ -12,13 +12,6 @@ type HeaderArgs = {
     underline: boolean;
 };
 
-const attrs = (a: HeaderArgs) => [
-    a.size !== 'm' ? `size="${a.size}"` : '',
-    a.color !== 'none' ? `color="${a.color}"` : '',
-    a.align !== 'start' ? `align="${a.align}"` : '',
-    a.underline ? 'underline' : ''
-].filter(Boolean).join(' ');
-
 const meta: Meta<HeaderArgs> = {
     title: 'ONYKS WebUI/Header',
     component: 'onyks-header',
@@ -49,9 +42,6 @@ const meta: Meta<HeaderArgs> = {
         docs: {
             description: {
                 component: 'A section heading. It is exposed to screen readers like `<h1>`–`<h6>`, and `size` picks the level: bigger heading, higher level.'
-            },
-            source: {
-                transform: (_code: string, ctx: { args: HeaderArgs }) => `<onyks-header ${attrs(ctx.args)}>${ctx.args.text}</onyks-header>`
             }
         }
     }

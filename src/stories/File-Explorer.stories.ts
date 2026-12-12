@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksFileExplorer, OnyksItem } from '../components/file-explorer';
 import type { OnyksPath } from '../components/path';
+import { jsValue, withScript } from './source';
 
 type ExplorerArgs = {
     content: OnyksItem[];
@@ -25,13 +26,6 @@ const FILES: OnyksItem[] = [
     { type: 'file', name: 'song.mp3', meta: '4.8 MB', icon: 'F377' },
     { type: 'file', name: 'photo.jpg', meta: '3.1 MB', icon: 'F36D' }
 ];
-
-const attrs = (a: ExplorerArgs) => [
-    a.size !== 'm' ? `size="${a.size}"` : '',
-    a.view !== 'list' ? `view="${a.view}"` : '',
-    a.multiple ? 'multiple' : '',
-    `empty-alert="${a['empty-alert']}"`
-].filter(Boolean).join(' ');
 
 const meta: Meta<ExplorerArgs> = {
     title: 'ONYKS WebUI/File Explorer',
@@ -76,19 +70,14 @@ The \`types\` property maps item types to icons and says which types open like f
 `
             },
             source: {
-                transform: (_c: string, ctx: { args: ExplorerArgs }) => [
-                    `<onyks-file-explorer id="explorer" ${attrs(ctx.args)}></onyks-file-explorer>`,
+                transform: (code: string, ctx: { args: ExplorerArgs }) => withScript(code, [
+                    'const explorer = document.querySelector(\'onyks-file-explorer\');',
                     '',
-                    '<script>',
-                    '    const explorer = document.querySelector(\'#explorer\');',
-                    '    explorer.content = [',
-                    '        { type: \'folder\', name: \'Documents\', meta: \'12 items\' },',
-                    '        { type: \'file\', name: \'notes.txt\', meta: \'2 KB\', icon: \'F38B\' }',
-                    '    ];',
-                    '    explorer.addEventListener(\'select\', (e) => console.log(e.detail.items));',
-                    '    explorer.addEventListener(\'enter-folder\', (e) => console.log(e.detail.folder));',
-                    '</script>'
-                ].join('\n')
+                    `explorer.content = ${jsValue(ctx.args.content)};`,
+                    '',
+                    'explorer.addEventListener(\'select\', (e) => console.log(e.detail.items));',
+                    'explorer.addEventListener(\'enter-folder\', (e) => console.log(e.detail.folder));'
+                ])
             }
         }
     }
@@ -173,26 +162,23 @@ export const WithPath: Story = {
         docs: {
             description: { story: 'Double-click (or Enter on) a folder to open it; click the path to go back.' },
             source: {
-                code: [
-                    '<onyks-path id="path"></onyks-path>',
-                    '<onyks-file-explorer id="explorer"></onyks-file-explorer>',
+                transform: (code: string) => withScript(code, [
+                    `const TREE = ${jsValue(TREE)};`,
                     '',
-                    '<script>',
-                    '    const path = document.querySelector(\'#path\');',
-                    '    const explorer = document.querySelector(\'#explorer\');',
-                    '    const open = (folder) => explorer.content = loadFolder(folder); // your data source',
+                    'const path = document.querySelector(\'onyks-path\');',
+                    'const explorer = document.querySelector(\'onyks-file-explorer\');',
+                    'const open = (folder) => explorer.content = TREE[folder] ?? [];',
                     '',
-                    '    path.content = [\'Home\'];',
-                    '    open(\'Home\');',
+                    'path.content = [\'Home\'];',
+                    'open(\'Home\');',
                     '',
-                    '    explorer.addEventListener(\'enter-folder\', (e) =>',
-                    '    {',
-                    '        path.content = [...path.content, e.detail.folder.name];',
-                    '        open(e.detail.folder.name);',
-                    '    });',
-                    '    path.addEventListener(\'change\', (e) => open(e.detail.path.at(-1)));',
-                    '</script>'
-                ].join('\n')
+                    'explorer.addEventListener(\'enter-folder\', (e) =>',
+                    '{',
+                    '    path.content = [...path.content, e.detail.folder.name];',
+                    '    open(e.detail.folder.name);',
+                    '});',
+                    'path.addEventListener(\'change\', (e) => open(e.detail.path.at(-1)));'
+                ])
             }
         }
     },

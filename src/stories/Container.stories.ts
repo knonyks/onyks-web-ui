@@ -1,4 +1,4 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
 import { expect, waitFor } from 'storybook/test';
 import type { OnyksContainer } from '../components/container';
@@ -18,33 +18,20 @@ type ContainerArgs = {
 
 const SPACING = ['none', 's', 'm', 'l', 'xl'];
 
-const attrs = (a: ContainerArgs) => [
-    `type="${a.type}"`,
-    a.gap ? `gap="${a.gap}"` : '',
-    a.padding ? `padding="${a.padding}"` : '',
-    a.align !== 'stretch' ? `align="${a.align}"` : '',
-    a.justify !== 'start' ? `justify="${a.justify}"` : '',
-    a.type === 'grid' && a.cols && !a['min-col-width'] ? `cols="${a.cols}"` : '',
-    a.type === 'grid' && a.rows ? `rows="${a.rows}"` : '',
-    a.type === 'grid' && a['min-col-width'] ? `min-col-width="${a['min-col-width']}"` : '',
-    a['mobile-breakpoint'] ? `mobile-breakpoint="${a['mobile-breakpoint']}"` : '',
-    a.type === 'group' && a.nowrap ? 'nowrap' : ''
-].filter(Boolean).join(' ');
-
-const box = (label: string, extra = '') => html`<onyks-panel padding="s" variant="filled" subcols=${extra || '1'}>${label}</onyks-panel>`;
+const box = (label: string, extra = '') => html`<onyks-panel padding="s" variant="filled" subcols=${extra || nothing}>${label}</onyks-panel>`;
 
 const container = (a: ContainerArgs, children: unknown) => html`
     <onyks-container
         type=${a.type}
-        gap=${a.gap}
-        padding=${a.padding}
+        gap=${a.gap || nothing}
+        padding=${a.padding || nothing}
         align=${a.align}
         justify=${a.justify}
-        cols=${a.cols}
-        rows=${a.rows}
-        min-col-width=${a['min-col-width']}
-        mobile-breakpoint=${a['mobile-breakpoint']}
-        ?nowrap=${a.nowrap}
+        cols=${a.type === 'grid' && !a['min-col-width'] ? a.cols : nothing}
+        rows=${a.type === 'grid' && a.rows ? a.rows : nothing}
+        min-col-width=${a.type === 'grid' && a['min-col-width'] ? a['min-col-width'] : nothing}
+        mobile-breakpoint=${a['mobile-breakpoint'] || nothing}
+        ?nowrap=${a.type === 'group' && a.nowrap}
     >${children}</onyks-container>
 `;
 
@@ -88,21 +75,8 @@ const meta: Meta<ContainerArgs> = {
 export default meta;
 type Story = StoryObj<ContainerArgs>;
 
-const sourceFor = (children: string[]) => ({
-    docs: {
-        source: {
-            transform: (_c: string, ctx: { args: ContainerArgs }) => [
-                `<onyks-container ${attrs(ctx.args)}>`,
-                ...children.map((c) => `    ${c}`),
-                '</onyks-container>'
-            ].join('\n')
-        }
-    }
-});
-
 export const Stack: Story = {
-    render: (a) => container(a, html`${box('First')}${box('Second')}${box('Third')}`),
-    parameters: sourceFor(['<div>First</div>', '<div>Second</div>', '<div>Third</div>'])
+    render: (a) => container(a, html`${box('First')}${box('Second')}${box('Third')}`)
 };
 
 export const Group: Story = {
@@ -111,26 +85,14 @@ export const Group: Story = {
         <onyks-button>Save</onyks-button>
         <onyks-button variant="outline" background="gray">Cancel</onyks-button>
         <onyks-button variant="ghost" background="gray">Help</onyks-button>
-    `),
-    parameters: sourceFor([
-        '<onyks-button>Save</onyks-button>',
-        '<onyks-button variant="outline" background="gray">Cancel</onyks-button>',
-        '<onyks-button variant="ghost" background="gray">Help</onyks-button>'
-    ])
+    `)
 };
 
 export const Grid: Story = {
     args: { type: 'grid', cols: 3, 'mobile-breakpoint': 500 },
     parameters: {
         docs: {
-            description: { story: 'Children span cells with `subcols` / `subrows`. Below `mobile-breakpoint` (the container\'s own width) everything becomes one column.' },
-            source: sourceFor([
-                '<div subcols="2">Spans 2 columns</div>',
-                '<div>1</div>',
-                '<div>2</div>',
-                '<div subcols="3">Spans 3 columns</div>',
-                '<div>3</div>'
-            ]).docs.source
+            description: { story: 'Children span cells with `subcols` / `subrows`. Below `mobile-breakpoint` (the container\'s own width) everything becomes one column.' }
         }
     },
     render: (a) => container(a, html`
@@ -143,8 +105,7 @@ export const ResponsiveGrid: Story = {
     args: { type: 'grid', 'min-col-width': '180px' },
     parameters: {
         docs: {
-            description: { story: 'With `min-col-width` the grid fits as many columns as possible, no breakpoints needed. Resize the canvas.' },
-            source: sourceFor(Array.from({ length: 6 }, (_, i) => `<onyks-panel>Card ${i + 1}</onyks-panel>`)).docs.source
+            description: { story: 'With `min-col-width` the grid fits as many columns as possible, no breakpoints needed. Resize the canvas.' }
         }
     },
     render: (a) => container(a, html`${Array.from({ length: 6 }, (_, i) => html`<onyks-panel elevation="1">Card ${i + 1}</onyks-panel>`)}`)
