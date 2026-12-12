@@ -6,14 +6,19 @@ import { uiBase, type UiBase } from './ui-theme';
 const theme = (base: UiBase) => create({
     base,
 
-    brandTitle: 'ONYKS WebUI',
+    // with brandImage null Storybook renders brandTitle as HTML, so both logos fit in it
+    brandTitle: `
+        <span class="onyks-brand">
+            <img src="./logo.png" alt="ONYKS">
+            <img src="./icon.png" alt="WebUI">
+        </span>
+    `,
     brandUrl: 'https://github.com/knonyks/onyks-web-ui',
-
-    brandImage: './logo.png',
+    brandImage: null,
     brandTarget: '_self'
 });
 
-// manager-head.html inverts the logo on a light UI
+// manager-head.html adapts the logos to a light or dark UI
 const markUi = (base: UiBase) => document.documentElement.setAttribute('data-onyks-ui', base);
 
 addons.setConfig({ theme: theme('dark') });

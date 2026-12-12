@@ -1,0 +1,771 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Development"/>
+
+# Development
+
+How to work on ONYKS WebUI: running the project, writing a component, writing its stories and checking the result.
+At the end there are templates to copy.
+
+## Getting started
+
+```bash
+git clone https://github.com/knonyks/onyks-web-ui
+cd onyks-web-ui
+npm install
+npm run storybook          # http://localhost:6006
+```
+
+> **Windows:** start Storybook from PowerShell or cmd, not from Git Bash. Under Git Bash the story files are not loaded correctly.
+
+Scripts:
+
+- `npm run storybook` – Storybook with live reload, for developing.
+- `npm run build` – type check and build the library into `dist/`.
+- `npm run typecheck` – TypeScript only, no output.
+- `npm run lint` – ESLint and `lit-analyzer` (checks Lit templates).
+- `npm run format` – ESLint with `--fix`: fixes the code style.
+- `npx vitest run --project=storybook` – runs every story as a test (see [Testing](#testing)).
+- `npm run build-storybook` – static Storybook in `storybook-static/`, the one published on GitHub Pages.
+
+## Project structure
+
+```text
+src/
+├─ components/          one file per element: button.ts, tag.ts, …
+├─ utils/
+│  ├─ styles.ts         OnyksStyles: shared CSS for size, gap, padding, radius, background, color, scroll
+│  ├─ schemas.ts        OnyksSchemas: allowed values (sizes, colours…) and their types (OnyksSize, OnyksColor…)
+│  ├─ icons.ts          OnyksIcons: Bootstrap Icons code point → character, and the icon font style
+│  ├─ field.ts          OnyksField: base class of text fields (form value, validation, label, help, error)
+│  └─ scroll-lock.ts    locking the page scroll (dialogs)
+├─ stories/
+│  ├─ *.stories.ts      stories of each element
+│  ├─ source.ts         "Show code" helpers: prettySource, withScript, jsValue, jsString
+│  └─ docs/             these documentation pages (.mdx)
+├─ onyks-web-ui.css     themes: CSS variables (colours, sizes, spacing, radius, font)
+└─ index.ts             exports every component — a new component must be added here
+.storybook/             Storybook configuration (preview.ts applies prettySource to every story)
+```
+
+## Code style
+
+ESLint checks it, and `npm run format` fixes most of it.
+
+- Braces on their own line (Allman), 4 spaces, single quotes, semicolons.
+- Names: tag `onyks-name`, class `OnyksName`, file `name.ts`, stories `Name.stories.ts`.
+- Comments only where the code does not explain itself.
+
+## Writing a component
+
+### Checklist
+
+1. **File** `src/components/name.ts` with `@customElement('onyks-name')` and the class `OnyksName extends LitElement`.
+2. **Type declaration** in `HTMLElementTagNameMap` at the end of the file, so that `document.querySelector('onyks-name')` has the right type.
+3. **Export** it in `src/index.ts`.
+4. **Properties**
+   - Attributes are written in kebab-case: `@property({ attribute: 'close-label' }) closeLabel`.
+   - **`reflect: true`** copies the property back to the attribute: after `el.size = 'l'` in JS the element also gets `size="l"` in HTML. CSS only sees attributes, so a style like `:host([size="l"])` works only when the property is reflected. Reflect everything the styles depend on: `size`, `variant`, `disabled`, `selected`…
+     Do not reflect values that change all the time and are not used in CSS, such as `value` of a text field. As with `<input>`, the `value` attribute is only the starting value, and `el.value` is the current one.
+   - Use the shared types and values: `OnyksSize`, `OnyksTextSize`, `OnyksColor`, `OnyksBackground` and `OnyksSchemas.*`.
+   - **Default values** should fit the most common use, see [Default values](#default-values) below.
+   - Objects and arrays use `attribute: false` and are set from JS (`el.options = [...]`).
+5. **Styles**
+   - Only theme variables, never fixed colours: `--onyks-surface-1`, `--onyks-on-surface-1`, `--onyks-surface-1-border`, `--onyks-accent`, `--onyks-error`, `--onyks-spacing-*`, `--onyks-radius-*`, `--onyks-size-*`, `--onyks-font`. Check the element in both a dark and a light theme.
+   - Reuse `OnyksStyles.size()`, `.background()`, `.color()`, `.padding()`, `.gap()`, `.radius()` and `.scroll()`.
+   - Add `:host([hidden]) { display: none; }` when the host has its own `display`.
+   - Add a visible focus style: `:focus-visible { outline: 2px solid var(--onyks-accent); }`.
+   - Settings the user may tune are CSS variables named `--onyks-name-*`, e.g. `--onyks-select-max-height`.
+6. **Icons:** a property takes a Bootstrap Icons code point (`icon="F5AF"`). Render it with `OnyksIcons.char()` inside an element with the `onyks-icon` class, and add `OnyksIcons.style` to the styles. An empty value means no icon.
+7. **Accessibility:** the element must work without a mouse and with a screen reader, see [Accessibility](#accessibility) below.
+8. **Events**
+   - Short names in the present tense: `change`, `close`, `open`, `scroll-end`.
+   - Data goes in `detail`. Send them with `{ bubbles: true, composed: true }`.
+   - Make an event `cancelable: true` when the user may stop the action (`e.preventDefault()`).
+   - Send events only for user actions, not when a property is set from code.
+9. **Forms**
+   - For an element that has a value: `static formAssociated = true` and `attachInternals()`.
+   - `setFormValue()` and `setValidity()`, plus `formResetCallback()` and `formDisabledCallback()`.
+   - Text fields extend `OnyksField` instead of `LitElement`, which already does all of this.
+10. **Public API:** methods the user needs (`clear()`, `selectAll()`, `goTo()`…) are public. Everything else is `private` and starts with `_`.
+
+### Default values
+
+The default value of a property is the value after `=` in its declaration:
+
+```ts
+@property({ type: String, reflect: true })
+size: OnyksSize = 'm';      // 'm' is the default
+```
+
+Someone who writes `<onyks-tag>Design</onyks-tag>`, without a `size` attribute, gets `size = 'm'`.
+
+**Choose as the default the value that most people need.** Then in a typical case no attributes have to be written at all.
+
+A bad default, which the tag used to have:
+
+```ts
+icon = 'F5B2';      // an icon is shown by default
+```
+
+Most tags do not need an icon, so almost everyone would have to turn it off:
+
+```html
+<onyks-tag icon="">Design</onyks-tag>
+```
+
+A good default:
+
+```ts
+icon = '';          // no icon by default
+```
+
+Who does not want an icon writes nothing, and who wants one adds it:
+
+```html
+<onyks-tag>Design</onyks-tag>
+<onyks-tag icon="F5AF">Release</onyks-tag>
+```
+
+**Defaults also shorten "Show code".** The code under each story is generated from what the story rendered, and attributes equal to the default are left out of it. A story that renders `<onyks-tag size="m">` shows only `<onyks-tag>` in "Show code", because `m` is the default size.
+
+### Accessibility
+
+Accessibility means the element can be used without a mouse, and with a screen reader: a program that reads the page aloud, used by blind people.
+Check these five things.
+
+**1. A role.** A screen reader knows what `<button>` is, but `<onyks-tile>` is an unknown tag to it. The component sets a role on itself, so the reader says "Documents, button" instead of just "Documents":
+
+```ts
+connectedCallback()
+{
+    super.connectedCallback();
+    this.setAttribute('role', 'button');      // or 'listbox', 'heading', 'progressbar'…
+}
+```
+
+`connectedCallback` runs when the element is added to the page.
+
+**2. The keyboard.** Everything that works with a mouse must work with the keyboard too:
+
+- Tab moves to the element (for a host element: `this.tabIndex = 0`);
+- Enter and Space activate it;
+- arrows move between the items of a list (e.g. in `onyks-select`).
+
+**3. States in `aria-*` attributes.**
+ARIA (Accessible Rich Internet Applications) is a set of HTML attributes that start with `aria-`. They do not change how the page looks or works. They only describe the element to a screen reader: what it is called, what state it is in and which other elements it is connected to. `role`, from point 1, is part of ARIA too.
+
+Ordinary HTML elements give a screen reader this information by themselves: `<input type="checkbox">` is announced as "checked" or "not checked". A custom element shows its state only as a colour, a border or an icon, and a screen reader cannot see any of that. So the state has to be written in an `aria-` attribute:
+
+- `aria-pressed="true"`: a toggle is on (a selected `onyks-tile`);
+- `aria-selected="true"`: an option of a list is chosen;
+- `aria-disabled="true"`: the element is disabled;
+- `aria-invalid="true"`: a field has an error.
+
+For example, a selected tile looks different only by its colour and border. With `role` and `aria-pressed` a screen reader reads it as "Team, toggle button, pressed":
+
+```html
+<onyks-tile selected role="button" aria-pressed="true">Team</onyks-tile>
+```
+
+The component sets these attributes itself whenever its state changes:
+
+```ts
+protected willUpdate(changed: PropertyValues<this>)
+{
+    if (changed.has('selected'))
+    {
+        this.setAttribute('aria-pressed', String(this.selected));
+    }
+}
+```
+
+**4. A label for buttons with only an icon.** The × button of a tag has no text, so a screen reader would read just "button". `aria-label` gives it a name. Make that text a property, so it can be changed, e.g. translated:
+
+```ts
+@property({ type: String, attribute: 'close-label' })
+closeLabel = 'Remove';
+```
+
+```html
+<button aria-label=${this.closeLabel}>×</button>
+```
+
+```html
+<onyks-tag closable close-label="Usuń">Design</onyks-tag>
+```
+
+**5. Real HTML elements inside the component.** Inside the shadow root use `<button>`, `<input>` and `<label>`, not a `<div>` or `<span>` with a click handler. Native elements already support Tab, Enter, Space, focus and screen readers. With a `<span>` all of that would have to be written by hand.
+
+```html
+<!-- bad: no Tab, no Enter, a screen reader does not know it is a button -->
+<span class="close" @click=${this._close}>×</span>
+
+<!-- good -->
+<button type="button" aria-label="Remove" @click=${this._close}>×</button>
+```
+
+The Accessibility panel of a story (at the bottom of Storybook) checks many of these rules automatically.
+
+### Component template
+
+```ts
+import { LitElement, css, html, nothing, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import { OnyksStyles } from '../utils/styles';
+import { OnyksIcons } from '../utils/icons';
+import type { OnyksSize } from '../utils/schemas';
+
+export type OnyksExampleVariant = 'solid' | 'outline';
+
+@customElement('onyks-example')
+export class OnyksExample extends LitElement
+{
+    @property({ type: String, reflect: true })
+    size: OnyksSize = 'm';
+
+    @property({ type: String, reflect: true })
+    variant: OnyksExampleVariant = 'solid';
+
+    @property({ type: String, reflect: true })
+    icon = '';
+
+    @property({ type: Boolean, reflect: true })
+    disabled = false;
+
+    @property({ type: String, reflect: true, attribute: 'close-label' })
+    closeLabel = 'Close';
+
+    connectedCallback()
+    {
+        super.connectedCallback();
+        this.setAttribute('role', 'group');
+    }
+
+    protected willUpdate(changed: PropertyValues<this>)
+    {
+        if (changed.has('disabled'))
+        {
+            if (this.disabled)
+            {
+                this.setAttribute('aria-disabled', 'true');
+            }
+            else
+            {
+                this.removeAttribute('aria-disabled');
+            }
+        }
+    }
+
+    private _handleClose()
+    {
+        const event = new CustomEvent('close', { bubbles: true, composed: true, cancelable: true });
+
+        if (this.dispatchEvent(event))
+        {
+            this.hidden = true;
+        }
+    }
+
+    render()
+    {
+        const glyph = OnyksIcons.char(this.icon);
+
+        return html`
+            ${glyph ? html`<span part="icon" class="icon onyks-icon" aria-hidden="true">${glyph}</span>` : nothing}
+            <span part="content" class="content"><slot></slot></span>
+            <button part="close" type="button" aria-label=${this.closeLabel} ?disabled=${this.disabled} @click=${this._handleClose}>
+                <span class="onyks-icon" aria-hidden="true">${OnyksIcons.char('F62A')}</span>
+            </button>
+        `;
+    }
+
+    static styles = [OnyksIcons.style, OnyksStyles.size(), css`
+        :host
+        {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--onyks-spacing-sm);
+            padding: var(--onyks-spacing-sm) var(--onyks-spacing-md);
+            border: 1px solid var(--onyks-surface-1-border);
+            border-radius: var(--onyks-radius-md);
+            background: var(--onyks-surface-1);
+            color: var(--onyks-on-surface-1);
+            font-family: var(--onyks-font);
+        }
+
+        :host([hidden])
+        {
+            display: none;
+        }
+
+        :host([variant="outline"])
+        {
+            background: transparent;
+        }
+
+        :host([disabled])
+        {
+            opacity: 0.6;
+            pointer-events: none;
+        }
+
+        button:focus-visible
+        {
+            outline: 2px solid var(--onyks-accent);
+            outline-offset: 2px;
+        }
+    `];
+}
+
+declare global
+{
+    interface HTMLElementTagNameMap
+    {
+        'onyks-example': OnyksExample;
+    }
+}
+```
+
+## Writing stories
+
+Stories are both the documentation (the Docs page, "Show code") and the tests (`play`). Every component has a `Name.stories.ts`.
+
+### A stories file, step by step
+
+The steps below build `Tag.stories.ts` piece by piece. The full file, ready to copy, is in [Stories template](#stories-template).
+
+#### 1. Two parts: `meta` and the stories
+
+A stories file has two parts:
+
+- **`meta`**, the `export default`: settings shared by all stories of the file (which element, where it is in the menu, the controls…);
+- **the stories**, every `export const`: one entry in the menu each, e.g. "Base", "Sizes", "Colors".
+
+```ts
+const meta: Meta<TagArgs> = { /* shared settings, steps 2–7 */ };
+export default meta;
+
+export const Base: Story = {};          // story "Base"
+export const Sizes: Story = { ... };    // story "Sizes"
+```
+
+#### 2. `title`, `component`, `tags`
+
+```ts
+const meta: Meta<TagArgs> = {
+    title: 'ONYKS WebUI/Tag',
+    component: 'onyks-tag',
+    tags: ['autodocs'],
+    ...
+};
+```
+
+- **`title`** is the place in the menu on the left. Every `/` is a folder: `'ONYKS WebUI/Tag'` puts "Tag" in the "ONYKS WebUI" folder. Put an element that is not finished in `'ONYKS WebUI/Unstable or unverified/Tag'`.
+- **`component`** is the tag name. From it Storybook reads the element's properties for the table on the Docs page.
+- **`tags: ['autodocs']`** creates the Docs page: a description, all stories one under another, and a table of the properties.
+
+#### 3. Args and their type
+
+**Args** are the values the user can change in the **Controls** panel under a story: the text, the size, the colour… Every change re-renders the story with the new values.
+
+The list of args is written as a TypeScript type, and the type is passed to `Meta<…>`:
+
+```ts
+type TagArgs = {
+    text: string;
+    size: string;
+    closable: boolean;
+    onClose: (e: Event) => void;
+};
+
+const meta: Meta<TagArgs> = { ... };
+```
+
+This is not required, but with it TypeScript checks the whole file. A typo such as `a.sise` instead of `a.size` is then shown as an error in the editor, instead of silently doing nothing.
+
+#### 4. `render`: the HTML of the story
+
+`render` gets the args (here named `a`) and returns the HTML of the story. Every arg is put into the HTML, so that the controls change the element:
+
+```ts
+render: (a) => html`
+    <onyks-tag
+        size=${a.size}
+        ?closable=${a.closable}
+        @close=${a.onClose}
+    >${a.text}</onyks-tag>
+`,
+```
+
+There are three ways to put a value into a Lit template:
+
+- `size=${a.size}`: an ordinary attribute, `size="m"`;
+- `?closable=${a.closable}`: a boolean attribute. With `true` the attribute is added (`closable`), with `false` it is removed;
+- `@close=${a.onClose}`: not an attribute but an event listener. `a.onClose` is called when the element sends `close`.
+
+Objects and arrays are set as properties with a dot: `.options=${a.options}`.
+
+#### 5. `argTypes`: the description of every arg
+
+`argTypes` says, for each arg, which control to show in the Controls panel and what to write about it in the table on the Docs page.
+
+```ts
+argTypes: {
+    text: {
+        description: 'The tag text (default slot).',
+        control: 'text',
+        table: { category: 'slots' }
+    },
+    size: {
+        control: { type: 'select' },
+        options: OnyksSchemas.size,
+        table: { category: 'properties' }
+    },
+    closeLabel: {
+        name: 'close-label',
+        description: 'Accessible name of the remove button.',
+        control: 'text',
+        table: { category: 'properties' }
+    },
+    onClose: {
+        name: 'close',
+        description: 'The remove button was pressed.',
+        table: { category: 'events' }
+    }
+},
+```
+
+**`table: { category }`** puts the arg in a group of the table. Use three groups:
+
+- `'properties'`: attributes and properties of the element (`size`, `closable`, `close-label`);
+- `'slots'`: content put inside the element: the text between the tags (`text`) or an element with `slot="…"` (`description`);
+- `'events'`: events the element sends (`close`, `change`).
+
+**`name`** is the name shown in the table. Use it when the arg is named differently from the attribute: the arg `closeLabel` is the attribute `close-label`, and the arg `onClose` is the event `close`.
+
+**`description`** says what the arg does. Write it whenever the name alone is not enough: what the value means, what is the default, what an event sends in `e.detail`.
+
+**`control`** is the kind of control in the Controls panel:
+
+- `'text'`: a text box;
+- `'boolean'`: a switch;
+- `{ type: 'number' }`: a number;
+- `{ type: 'select' }` with `options: [...]`: a list to choose from. For sizes and colours, take the options from `OnyksSchemas` (`OnyksSchemas.size`, `OnyksSchemas.color`…), so they match the element.
+
+Events have no control.
+
+#### 6. `args`: the starting values
+
+`args` are the values a story starts with. Use the element's own defaults, so that the Base story shows the element as it is without any attributes:
+
+```ts
+args: {
+    text: 'Design',
+    size: 'm',
+    closable: false,
+    closeLabel: 'Remove',
+    onClose: fn()
+},
+```
+
+`fn()` (from `storybook/test`) is an empty function that remembers every call. Storybook shows its calls in the **Actions** panel, and a `play` test can check them (`expect(args.onClose).toHaveBeenCalled()`).
+
+Also log every event to the browser console, so it is visible in DevTools too:
+
+```ts
+@close=${(e: Event) =>
+{
+    // eslint-disable-next-line no-console
+    console.log('close', e);
+    a.onClose(e);
+}}
+```
+
+#### 7. The description on the Docs page
+
+```ts
+parameters: {
+    docs: {
+        description: {
+            component: 'A short label for a status, category or keyword.'
+        }
+    }
+}
+```
+
+This text is shown at the top of the Docs page. Write what the element is for, and mention what is not visible in the table: keyboard shortcuts, methods (`el.clear()`) and CSS variables (`--onyks-select-max-height`).
+
+#### 8. The stories
+
+Every `export const` is one story. An empty story uses everything from `meta`:
+
+```ts
+export const Base: Story = {};
+```
+
+A story can change some args:
+
+```ts
+export const Closable: Story = {
+    args: { closable: true }
+};
+```
+
+or have its own `render`, e.g. to show many elements at once:
+
+```ts
+export const Sizes: Story = {
+    parameters: { controls: { include: ['variant'] } },
+    render: (a) => html`
+        ${OnyksSchemas.size.map((size) => html`
+            <onyks-tag size=${size} variant=${a.variant}>Size ${size}</onyks-tag>
+        `)}
+    `
+};
+```
+
+Order the stories from simple to specific:
+
+- `Base`, the element with its default values;
+- one story for each feature: `Sizes`, `Variants`, `Colors`, `Disabled`, `In a form`…
+
+Use real example texts ("Design", "Poland"), not "Lorem ipsum" or "Example text". The examples then show how the element is really used.
+
+**Hiding controls that do nothing.** The `Sizes` story above shows all sizes at once, so the `size` control would change nothing in it. `controls: { include: [...] }` lists the controls that still make sense in a story; the others are hidden. `controls: { disable: true }` hides them all.
+
+#### 9. `play`: a test
+
+A story can have a `play` function: a test that runs after the story is rendered. It clicks and types like a user, and checks the result:
+
+```ts
+export const Closable: Story = {
+    args: { closable: true },
+    play: async ({ canvasElement, args }) =>
+    {
+        const tag = canvasElement.querySelector('onyks-tag')!;
+        await userEvent.click(tag.shadowRoot!.querySelector('button')!);
+        await expect(args.onClose).toHaveBeenCalledTimes(1);
+    }
+};
+```
+
+Write a `play` for at least the `Base` story, and for every story that shows something the user does: clicking, typing, the keyboard, a form. A story that only shows how the element looks (`Sizes`, `Colors`) does not need one. More in [Testing](#testing).
+
+### "Show code"
+
+"Show code" shows the HTML the story **really rendered**. `prettySource` from `src/stories/source.ts` is applied to every story in `.storybook/preview.ts`. It leaves out attributes equal to the defaults, writes `disabled=""` as `disabled`, and indents the code. So:
+
+- Do **not** write the code by hand. A good `render` gives good code.
+- When the example needs JavaScript (events, `options`, filtering), add it with `withScript`:
+
+```ts
+parameters: {
+    docs: {
+        source: {
+            transform: (code: string) => withScript(code, [
+                'const field = document.querySelector(\'onyks-textfield\');',
+                `field.options = ${jsValue(OPTIONS)};`,
+                'field.addEventListener(\'change\', () => console.log(field.value));'
+            ])
+        }
+    }
+}
+```
+
+- `jsValue(value)` writes an object or array as JS code, and `jsString(text)` writes a template literal.
+- Use `docs.source.code` (fixed code) only when the rendered HTML says nothing, e.g. an element created only from JS.
+
+### Stories template
+
+```ts
+import { html } from 'lit';
+import type { Meta, StoryObj } from '@storybook/web-components';
+import { expect, fn, userEvent } from 'storybook/test';
+import { OnyksSchemas } from '../utils/schemas';
+import type { OnyksExample } from '../components/example';
+import { withScript } from './source';
+
+type ExampleArgs = {
+    text: string;
+    size: string;
+    variant: string;
+    icon: string;
+    disabled: boolean;
+    closeLabel: string;
+    onClose: (e: Event) => void;
+};
+
+const logged = (name: string, handler: (e: Event) => void) => (e: Event) =>
+{
+    // eslint-disable-next-line no-console
+    console.log(name, (e as CustomEvent).detail);
+    handler(e);
+};
+
+const meta: Meta<ExampleArgs> = {
+    title: 'ONYKS WebUI/Unstable or unverified/Example',
+    component: 'onyks-example',
+    tags: ['autodocs'],
+    render: (a) => html`
+        <onyks-example
+            size=${a.size}
+            variant=${a.variant}
+            icon=${a.icon}
+            ?disabled=${a.disabled}
+            close-label=${a.closeLabel}
+            @close=${logged('close', a.onClose)}
+        >${a.text}</onyks-example>
+    `,
+    argTypes: {
+        text: { description: 'Content (default slot).', control: 'text', table: { category: 'slots' } },
+        size: { control: { type: 'select' }, options: OnyksSchemas.size, table: { category: 'properties' } },
+        variant: { description: '`solid` – filled, `outline` – border only.', control: { type: 'select' }, options: ['solid', 'outline'], table: { category: 'properties' } },
+        icon: { description: 'Bootstrap Icons code point, e.g. `F5AF`. Empty – no icon.', control: 'text', table: { category: 'properties' } },
+        disabled: { control: 'boolean', table: { category: 'properties' } },
+        closeLabel: { name: 'close-label', description: 'Accessible name of the close button.', control: 'text', table: { category: 'properties' } },
+        onClose: { name: 'close', description: 'The close button was pressed. Cancelable: `e.preventDefault()` keeps the element visible.', table: { category: 'events' } }
+    },
+    args: {
+        text: 'Saved to drafts',
+        size: 'm',
+        variant: 'solid',
+        icon: '',
+        disabled: false,
+        closeLabel: 'Close',
+        onClose: fn()
+    },
+    parameters: {
+        docs: {
+            description: {
+                component: `
+What the element is for, in one or two sentences.
+
+**Keyboard:** Tab moves to the close button, Enter / Space presses it.
+The colour can be changed with \`--onyks-example-color\`.
+`
+            }
+        }
+    }
+};
+
+export default meta;
+type Story = StoryObj<ExampleArgs>;
+
+const exampleIn = (canvasElement: HTMLElement) => canvasElement.querySelector('onyks-example') as OnyksExample;
+
+export const Base: Story = {
+    play: async ({ canvasElement, args }) =>
+    {
+        const el = exampleIn(canvasElement);
+        const button = el.shadowRoot!.querySelector('button')!;
+
+        await expect(el).toHaveRole('group');
+        await expect(button).toHaveAccessibleName('Close');
+
+        await userEvent.click(button);
+        await expect(args.onClose).toHaveBeenCalledTimes(1);
+        await expect(el.hidden).toBe(true);
+
+        // leave the preview as it was
+        el.hidden = false;
+        (args.onClose as ReturnType<typeof fn>).mockClear();
+    }
+};
+
+export const Sizes: Story = {
+    parameters: { controls: { include: ['variant', 'icon'] } },
+    render: (a) => html`
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+            ${OnyksSchemas.size.map((size) => html`
+                <onyks-example size=${size} variant=${a.variant} icon=${a.icon}>Size ${size}</onyks-example>
+            `)}
+        </div>
+    `
+};
+
+export const PreventClose: Story = {
+    name: 'Preventing close',
+    parameters: {
+        controls: { disable: true },
+        docs: {
+            description: { story: 'The element stays visible: `close` is cancelled in the event handler.' },
+            source: {
+                transform: (code: string) => withScript(code, [
+                    'document.querySelector(\'onyks-example\').addEventListener(\'close\', (e) => e.preventDefault());'
+                ])
+            }
+        }
+    },
+    render: () => html`
+        <onyks-example @close=${(e: Event) => e.preventDefault()}>You cannot close me</onyks-example>
+    `
+};
+```
+
+## Testing
+
+Every story is a test: it must render without errors, and its `play` function must pass.
+
+```bash
+npx vitest run --project=storybook                                # all stories
+npx vitest run --project=storybook src/stories/Tag.stories.ts     # one file
+```
+
+The same tests run in Storybook itself, in the **Interactions** panel of a story, step by step.
+
+**Tips:**
+
+- Stop the Storybook dev server before running Vitest. If Vitest fails at start (`CriticalPresetLoadError`, "failed to find the current suite"), run it again.
+- **What to test:** the role and the accessible name (`toHaveRole`, `toHaveAccessibleName`), clicks and the keyboard, events (`args.onX` is a `fn()` spy), the form value (`new FormData(form)`, `form.checkValidity()`), and `form.reset()`.
+- **Keys on an element with its own shadow root:** `userEvent.keyboard()` sends the keys to `<body>`. Dispatch them on the element instead:
+
+```ts
+const press = (el: HTMLElement, key: string) =>
+{
+    for (const type of ['keydown', 'keyup'])
+    {
+        el.dispatchEvent(new KeyboardEvent(type, { key, bubbles: true, composed: true, cancelable: true }));
+    }
+};
+```
+
+- **Typing:** `userEvent.type()` works on the `<input>` / `<textarea>` inside the shadow root (`el.shadowRoot!.querySelector('input')!`). `userEvent.clear()` does not: type `{Backspace}` instead.
+- **Waiting:** after changing a property, wait with `await el.updateComplete`. For anything asynchronous, use `await waitFor(() => expect(...))`.
+- **Clean up:** at the end of `play`, put the element back as it was and call `mockClear()` on the spies. `play` also runs when someone just opens the story, and the preview should not be left in a "tested" state.
+
+## Before you commit
+
+- `npm run typecheck` and `npm run lint` pass.
+- `npx vitest run --project=storybook` passes.
+- The element looks right in a dark and a light theme (the theme switch in the toolbar).
+- "Show code" in Docs shows code that can be copied and works.
+- A new component is exported in `src/index.ts`.
+- If you renamed or removed an attribute, an event or a class, the commit message says so (see below).
+
+### Breaking changes in the commit message
+
+Pages that use the library are written against the current names. When a name changes, their code stops working, often without any error: `<onyks-tag background="green">` simply loses its colour if `background` is renamed.
+
+So when a commit renames or removes something that other code may use, list it in the commit message with the old and the new name. The person who updates the library then knows what to change in their own code.
+
+Changes that count:
+
+- an attribute or a property (`scrollThreshold` → `scroll-threshold`);
+- an event (e.g. `close` → `remove`);
+- a class or a type exported from the library (`Onyks_Textfield` → `OnyksTextfield`);
+- a default value that changes how the element looks (the tag background `green` → `accent`).
+
+Example:
+
+```text
+Textfield and textarea: form support, label, help and error text
+
+Breaking changes:
+- Onyks_Textfield → OnyksTextfield, Onyks_Textarea → OnyksTextarea
+- textfield: scrollThreshold is now set with the scroll-threshold attribute
+- textarea: the cols attribute was removed
+- textarea: default size s → m, default placeholder 'Placeholder' → ''
+```
+
+Internal changes (a private method, CSS inside the shadow root, a story) do not count: they do not change how the element is used.
