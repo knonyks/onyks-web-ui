@@ -18,7 +18,7 @@ const meta: Meta =
 
         <onyks-button @click="${() =>
         {
-            OnyksToastContainer.show(html`<onyks-loading-bar size="l" current-state="60" max="120" color="green" animated striped></onyks-loading-bar>`, 'warning', 0);
+            OnyksToastContainer.show(html`<onyks-loading-bar size="l" value="60" max="120" background="green" animated striped></onyks-loading-bar>`, 'warning', 0);
         }}">Add</onyks-button>
     `,
 
@@ -76,7 +76,7 @@ const meta: Meta =
                     <onyks-container type="stack" style="width: 100%;" gap="s">
                         <onyks-text>The data are being sending...</onyks-text>
                         <onyks-text></onyks-text>
-                        <onyks-loading-bar size="l" current-state="60" max="120" color="green" animated striped></onyks-loading-bar>
+                        <onyks-loading-bar size="l" value="60" max="120" background="green" animated striped></onyks-loading-bar>
                     </onyks-container>
                 </onyks-toast>
             </onyks-toast-container>
@@ -107,15 +107,15 @@ const meta: Meta =
 
                     const loading: any = document.createElement('onyks-loading-bar');
                     loading.size = 'l';
-                    loading.maxValue = 100;
+                    loading.max = 100;
                     loading.striped = true;
                     loading.animated = true;
                     loading.background = 'yellow';
 
                     const x = setInterval(() =>
                     {
-                        loading.currentState += 20;
-                        if (loading.currentState == 100)
+                        loading.value += 20;
+                        if (loading.value >= 100)
                         {
                             clearInterval(x);
                             setTimeout(() =>
