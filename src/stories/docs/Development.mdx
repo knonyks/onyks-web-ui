@@ -7,6 +7,44 @@ import { Meta } from '@storybook/addon-docs/blocks';
 How to work on ONYKS WebUI: running the project, writing a component, writing its stories and checking the result.
 At the end there are templates to copy.
 
+## New to Lit or Storybook?
+
+The project is built with a few tools. If you have not used them before, these pages explain the basics. Everything below assumes you know them.
+
+**Web components:** the browser feature every ONYKS element is built on. A web component is your own HTML tag, such as `<onyks-tag>`, with its own HTML and CSS hidden inside it.
+
+- [Web components – an overview (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Web_components)
+- [Custom elements: creating your own tags (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_custom_elements)
+- [Shadow DOM: the HTML and CSS hidden inside an element (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM)
+- [ElementInternals: elements that work in forms (MDN)](https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals)
+
+**Lit:** a small library that makes writing web components easier: properties, templates, styles. Every file in `src/components/` is a Lit component.
+
+- [Interactive tutorial – the best place to start](https://lit.dev/tutorials/intro-to-lit/)
+- [Documentation](https://lit.dev/docs/)
+- [Properties: `@property`, `reflect`, `attribute`](https://lit.dev/docs/components/properties/)
+- [Templates: `${…}`, `?attr=`, `@event=`, `.prop=`](https://lit.dev/docs/templates/expressions/)
+- [Styles: `static styles`, `:host`](https://lit.dev/docs/components/styles/)
+- [Lifecycle: `connectedCallback`, `willUpdate`, `updated`](https://lit.dev/docs/components/lifecycle/)
+- [Playground – try Lit in the browser](https://lit.dev/playground/)
+
+**Storybook:** the tool these pages are made with. It shows every element in a few examples (stories), generates the Docs pages, and runs the tests.
+
+- [Documentation](https://storybook.js.org/docs)
+- [Writing stories](https://storybook.js.org/docs/writing-stories)
+- [Args: the values of a story](https://storybook.js.org/docs/writing-stories/args)
+- [ArgTypes: descriptions and controls of args](https://storybook.js.org/docs/api/arg-types)
+- [Controls: the panel under a story](https://storybook.js.org/docs/essentials/controls)
+- [Autodocs: the Docs page](https://storybook.js.org/docs/writing-docs/autodocs)
+- [Play function: tests in a story](https://storybook.js.org/docs/writing-stories/play-function)
+- [Interaction tests](https://storybook.js.org/docs/writing-tests/interaction-testing)
+
+**Other:**
+
+- [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/intro.html): the language of the project.
+- [ARIA (MDN)](https://developer.mozilla.org/en-US/docs/Web/Accessibility/ARIA): attributes for screen readers, see [Accessibility](#accessibility).
+- [Bootstrap Icons](https://icons.getbootstrap.com/): the icons. The code point (e.g. `F5AF`) is on each icon's page.
+
 ## Getting started
 
 ```bash
