@@ -105,23 +105,23 @@
     color-scheme: dark;
 
     /* General */
-    --onyks-surface: #180d59;
-    --onyks-on-surface: #fff;
+    --onyks-surface: #150f4f;
+    --onyks-on-surface: #ffffff;
 
     /* Surface 1 */
-    --onyks-surface-1: #21117a;
-    --onyks-on-surface-1: #fff;
-    --onyks-surface-1-hover: #1800a0;
-    --onyks-surface-1-selected: #1e1457;
-    --onyks-surface-1-border: #ffffff;
-    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
+    --onyks-surface-1: #1f1868;
+    --onyks-on-surface-1: #ffffff;
+    --onyks-surface-1-hover: #2a227f;
+    --onyks-surface-1-selected: #352c93;
+    --onyks-surface-1-border: #5d56a8;
+    --onyks-surface-1-placeholder: #a9a5d6;
 
     /* Surface 2 */
-    --onyks-surface-2: #311e9c;
+    --onyks-surface-2: #29217a;
 
     /* Specialized colors */
-    --onyks-accent: #0040ff;
-    --onyks-on-accent: #ffffff;
+    --onyks-accent: #6c8cff;
+    --onyks-on-accent: #000000;
 
     --onyks-success: #88ff80;
     --onyks-on-success: #000;
@@ -129,24 +129,24 @@
     --onyks-warning: #ffdb70;
     --onyks-on-warning: #000;
 
-    --onyks-info: #0059ff;
-    --onyks-on-info: #fff;
+    --onyks-info: #5aa2ff;
+    --onyks-on-info: #000;
 
-    --onyks-error: #ff5252;
+    --onyks-error: #ff6b6b;
     --onyks-on-error: #000;
 
     /* Classic colors */
-    --onyks-red: #ff4949;
-    --onyks-on-red: #fff;
+    --onyks-red: #ef4444;
+    --onyks-on-red: #ffffff;
 
-    --onyks-blue: #0080ff;
-    --onyks-on-blue: #fff;
+    --onyks-blue: #3b82f6;
+    --onyks-on-blue: #ffffff;
 
-    --onyks-green: #00ff73;
-    --onyks-on-green: #000;
+    --onyks-green: #10b981;
+    --onyks-on-green: #ffffff;
 
-    --onyks-yellow: #fbff00;
-    --onyks-on-yellow: #000;
+    --onyks-yellow: #f59e0b;
+    --onyks-on-yellow: #000000;
 
     --onyks-gray: #64748b;
     --onyks-on-gray: #ffffff;
@@ -172,9 +172,10 @@
     --onyks-lime: #84cc16;
     --onyks-on-lime: #000000;
 
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
-    --onyks-scroll-thumb: #ffffff;
+    --onyks-scroll-thumb: #6f68c0;
     --onyks-scroll-size: 14px;
 }
 
@@ -183,23 +184,23 @@
     color-scheme: dark;
 
     /* General */
-    --onyks-surface: #13410f;
-    --onyks-on-surface: #fff;
+    --onyks-surface: #11360e;
+    --onyks-on-surface: #ffffff;
 
     /* Surface 1 */
-    --onyks-surface-1: #26741f;
-    --onyks-on-surface-1: #fff;
-    --onyks-surface-1-hover: #446e41;
-    --onyks-surface-1-selected: #26911c;
-    --onyks-surface-1-border: #7eff72;
-    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
+    --onyks-surface-1: #1a4a16;
+    --onyks-on-surface-1: #ffffff;
+    --onyks-surface-1-hover: #235c1e;
+    --onyks-surface-1-selected: #2b6b25;
+    --onyks-surface-1-border: #4e8946;
+    --onyks-surface-1-placeholder: #9dc697;
 
     /* Surface 2 */
-    --onyks-surface-2: #2b5427;
+    --onyks-surface-2: #20571b;
 
     /* Specialized colors */
     --onyks-accent: #22ff77;
-    --onyks-on-accent: #000;
+    --onyks-on-accent: #000000;
 
     --onyks-success: #88ff80;
     --onyks-on-success: #000;
@@ -207,24 +208,24 @@
     --onyks-warning: #ffdb70;
     --onyks-on-warning: #000;
 
-    --onyks-info: #0059ff;
-    --onyks-on-info: #fff;
+    --onyks-info: #5aa2ff;
+    --onyks-on-info: #000;
 
-    --onyks-error: #ff5252;
+    --onyks-error: #ff8f8f;
     --onyks-on-error: #000;
 
     /* Classic colors */
-    --onyks-red: #ff4949;
-    --onyks-on-red: #fff;
+    --onyks-red: #ef4444;
+    --onyks-on-red: #ffffff;
 
-    --onyks-blue: #0080ff;
-    --onyks-on-blue: #fff;
+    --onyks-blue: #3b82f6;
+    --onyks-on-blue: #ffffff;
 
-    --onyks-green: #00ff73;
-    --onyks-on-green: #000;
+    --onyks-green: #10b981;
+    --onyks-on-green: #ffffff;
 
-    --onyks-yellow: #fbff00;
-    --onyks-on-yellow: #000;
+    --onyks-yellow: #f59e0b;
+    --onyks-on-yellow: #000000;
 
     --onyks-gray: #64748b;
     --onyks-on-gray: #ffffff;
@@ -250,9 +251,10 @@
     --onyks-lime: #84cc16;
     --onyks-on-lime: #000000;
 
+
     /* Scrollbar */
     --onyks-scroll-track: transparent;
-    --onyks-scroll-thumb: #87c743;
+    --onyks-scroll-thumb: #5e9a57;
     --onyks-scroll-size: 14px;
 }
 
@@ -339,76 +341,77 @@
     color-scheme: light;
 
     /* General */
-    --onyks-surface: #ffaef1;
-    --onyks-on-surface: #000;
+    --onyks-surface: #ffe6f6;
+    --onyks-on-surface: #2b0a24;
 
     /* Surface 1 */
-    --onyks-surface-1: #ff58e3;
-    --onyks-on-surface-1: #000;
-    --onyks-surface-1-hover: #d558ff;
-    --onyks-surface-1-selected: #c9aeff;
-    --onyks-surface-1-border: #ff00d4;
-    --onyks-surface-1-placeholder: color-mix(in srgb, var(--onyks-on-surface-1) 55%, var(--onyks-surface-1));
+    --onyks-surface-1: #fff7fc;
+    --onyks-on-surface-1: #2b0a24;
+    --onyks-surface-1-hover: #ffe0f4;
+    --onyks-surface-1-selected: #ffcdee;
+    --onyks-surface-1-border: #eda2d6;
+    --onyks-surface-1-placeholder: #8a5a7c;
 
     /* Surface 2 */
-    --onyks-surface-2: #ff5cbb;
+    --onyks-surface-2: #ffd3ef;
 
     /* Specialized colors */
-    --onyks-accent: #bf00ff;
+    --onyks-accent: #a100d9;
     --onyks-on-accent: #ffffff;
 
-    --onyks-success: #88ff80;
-    --onyks-on-success: #000;
+    --onyks-success: #15803d;
+    --onyks-on-success: #ffffff;
 
-    --onyks-warning: #ffdb70;
-    --onyks-on-warning: #000;
+    --onyks-warning: #f59e0b;
+    --onyks-on-warning: #1f2328;
 
-    --onyks-info: #0059ff;
-    --onyks-on-info: #fff;
+    --onyks-info: #2563eb;
+    --onyks-on-info: #ffffff;
 
-    --onyks-error: #ff5252;
-    --onyks-on-error: #000;
+    --onyks-error: #dc2626;
+    --onyks-on-error: #ffffff;
 
     /* Classic colors */
-    --onyks-red: #ff4949;
-    --onyks-on-red: #fff;
+    --onyks-red: #dc2626;
+    --onyks-on-red: #ffffff;
 
-    --onyks-blue: #0080ff;
-    --onyks-on-blue: #fff;
+    --onyks-blue: #2563eb;
+    --onyks-on-blue: #ffffff;
 
-    --onyks-green: #00ff73;
-    --onyks-on-green: #000;
+    --onyks-green: #16a34a;
+    --onyks-on-green: #ffffff;
 
-    --onyks-yellow: #fbff00;
-    --onyks-on-yellow: #000;
+    --onyks-yellow: #eab308;
+    --onyks-on-yellow: #1f2328;
 
     --onyks-gray: #64748b;
     --onyks-on-gray: #ffffff;
 
-    --onyks-purple: #7940ff;
+    --onyks-purple: #7c3aed;
     --onyks-on-purple: #ffffff;
 
-    --onyks-orange: #f97316;
-    --onyks-on-orange: #000000;
+    --onyks-orange: #ea580c;
+    --onyks-on-orange: #ffffff;
 
-    --onyks-pink: #ec4899;
-    --onyks-on-pink: #000000;
+    --onyks-pink: #db2777;
+    --onyks-on-pink: #ffffff;
 
-    --onyks-cyan: #06b6d4;
-    --onyks-on-cyan: #000000;
+    --onyks-cyan: #0891b2;
+    --onyks-on-cyan: #ffffff;
 
-    --onyks-teal: #14b8a6;
-    --onyks-on-teal: #000000;
+    --onyks-teal: #0d9488;
+    --onyks-on-teal: #ffffff;
 
-    --onyks-indigo: #6366f1;
+    --onyks-indigo: #4f46e5;
     --onyks-on-indigo: #ffffff;
 
-    --onyks-lime: #84cc16;
-    --onyks-on-lime: #000000;
+    --onyks-lime: #65a30d;
+    --onyks-on-lime: #1f2328;
+
 
     /* Scrollbar */
     --onyks-scroll-track: transparent;
-    --onyks-scroll-thumb: #ff6daa;
+    --onyks-scroll-thumb: #e08cc4;
     --onyks-scroll-size: 14px;
 }
 
