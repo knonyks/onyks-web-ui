@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import type { Meta, StoryObj } from '@storybook/web-components';
-import { expect, fn, userEvent } from 'storybook/test';
+import { expect, fn, userEvent, waitFor } from 'storybook/test';
 import { OnyksSchemas } from '../utils/schemas';
 import type { OnyksTag } from '../components/tag';
 import { withScript } from './source';
@@ -79,6 +79,37 @@ export const Base: Story = {};
 export const WithIcon: Story = {
     name: 'With an icon',
     args: { icon: 'F5AF', text: 'Release' }
+};
+
+export const IconOnly: Story = {
+    name: 'Only an icon',
+    args: { icon: 'F5AF', text: '' },
+    parameters: {
+        docs: {
+            description: { story: 'Without text the tag is square, with the icon in the middle, and as high as a tag with text. The icon is hidden from screen readers, so use it only where its meaning is clear from the surroundings.' }
+        }
+    },
+    play: async ({ canvasElement }) =>
+    {
+        const tag = canvasElement.querySelector('onyks-tag') as OnyksTag;
+        await expect(tag).toHaveAttribute('icon-only');
+        await expect(tag.shadowRoot!.querySelector('.label')).not.toBeVisible();
+
+        // the sizes are right once the icon font has loaded
+        await document.fonts.ready;
+        await waitFor(() =>
+        {
+            const box = tag.getBoundingClientRect();
+            const icon = tag.shadowRoot!.querySelector('.icon')!.getBoundingClientRect();
+            expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+            expect(Math.abs((icon.left - box.left) - (box.right - icon.right))).toBeLessThan(1);
+        });
+
+        tag.textContent = 'Release';
+        await waitFor(() => expect(tag).not.toHaveAttribute('icon-only'));
+        tag.textContent = '';
+        await waitFor(() => expect(tag).toHaveAttribute('icon-only'));
+    }
 };
 
 export const Variants: Story = {

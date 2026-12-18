@@ -1,5 +1,5 @@
 import { LitElement, css, html, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
 import { OnyksStyles } from '../utils/styles';
 import { OnyksIcons } from '../utils/icons';
 import type { OnyksBackground, OnyksSize } from '../utils/schemas';
@@ -30,6 +30,37 @@ export class OnyksTag extends LitElement
     @property({ type: String, reflect: true, attribute: 'close-label' })
     closeLabel = 'Remove';
 
+    @state()
+    private _hasLabel = false;
+
+    // slotchange does not see a change of the text itself, so the content is watched directly
+    private _observer = new MutationObserver(() => this._checkLabel());
+
+    connectedCallback()
+    {
+        super.connectedCallback();
+        this._observer.observe(this, { childList: true, characterData: true, subtree: true });
+        this._checkLabel();
+    }
+
+    disconnectedCallback()
+    {
+        super.disconnectedCallback();
+        this._observer.disconnect();
+    }
+
+    protected updated()
+    {
+        // only an icon: no space for the text and the same padding on every side, so the icon is centred
+        this.toggleAttribute('icon-only', !this._hasLabel && !!OnyksIcons.char(this.icon));
+    }
+
+    private _checkLabel()
+    {
+        this._hasLabel = Array.from(this.childNodes).some((node) =>
+            node.nodeType === Node.ELEMENT_NODE || (node.nodeType === Node.TEXT_NODE && node.textContent!.trim() !== ''));
+    }
+
     private _handleClose(e: Event)
     {
         e.stopPropagation();
@@ -42,7 +73,7 @@ export class OnyksTag extends LitElement
 
         return html`
             ${glyph ? html`<span part="icon" class="icon onyks-icon" aria-hidden="true">${glyph}</span>` : nothing}
-            <span part="label" class="label"><slot></slot></span>
+            <span part="label" class="label" ?hidden=${!this._hasLabel}><slot></slot></span>
             ${this.closable
                 ? html`
                     <button part="close" class="close" type="button" aria-label=${this.closeLabel} @click=${this._handleClose}>
@@ -86,6 +117,30 @@ export class OnyksTag extends LitElement
         :host([size="xl"])
         {
             font-size: var(--onyks-size-lg);
+        }
+
+        /* the same height as a tag with text (line 1.25em) and square: the icon is 1em wide */
+        :host([icon-only])
+        {
+            justify-content: center;
+            padding-left: 0.375em;
+            padding-right: 0.375em;
+        }
+
+        :host([icon-only]) .icon
+        {
+            line-height: 1.25;
+        }
+
+        :host([icon-only][size="s"])
+        {
+            padding-left: 0.275em;
+            padding-right: 0.275em;
+        }
+
+        .label[hidden]
+        {
+            display: none;
         }
 
         :host([pill])
