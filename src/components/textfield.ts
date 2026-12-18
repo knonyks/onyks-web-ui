@@ -311,6 +311,19 @@ export class OnyksTextfield extends OnyksField
             width: 240px;
         }
 
+        /* the same height as onyks-button of the same size; the input fills it, so a click anywhere focuses it */
+        .control
+        {
+            min-height: var(--field-height);
+        }
+
+        input
+        {
+            align-self: stretch;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
         .icon
         {
             margin-left: var(--field-padding-x);

@@ -10,7 +10,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./onyks-web-ui.css": "./dist/onyks-web-ui.css"
+    "./onyks-web-ui.css": "./dist/onyks-web-ui.css",
+    "./assets/*": "./dist/assets/*"
   },
   "files": [
     "dist"

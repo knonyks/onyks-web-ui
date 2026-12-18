@@ -272,6 +272,7 @@ export abstract class OnyksField extends LitElement
             --field-padding-x: 12px;
             --field-padding-y: 6px;
             --field-font: var(--onyks-size-md);
+            --field-height: var(--onyks-control-height-m, 2.5rem);
         }
 
         :host([size="s"])
@@ -279,6 +280,7 @@ export abstract class OnyksField extends LitElement
             --field-padding-x: 8px;
             --field-padding-y: 4px;
             --field-font: var(--onyks-size-sm);
+            --field-height: var(--onyks-control-height-s, 1.875rem);
         }
 
         :host([size="l"])
@@ -286,6 +288,7 @@ export abstract class OnyksField extends LitElement
             --field-padding-x: 16px;
             --field-padding-y: 10px;
             --field-font: var(--onyks-size-lg);
+            --field-height: var(--onyks-control-height-l, 3.125rem);
         }
 
         :host([size="xl"])
@@ -293,6 +296,7 @@ export abstract class OnyksField extends LitElement
             --field-padding-x: 20px;
             --field-padding-y: 12px;
             --field-font: var(--onyks-size-xl);
+            --field-height: var(--onyks-control-height-xl, 3.75rem);
         }
 
         :host([hidden])

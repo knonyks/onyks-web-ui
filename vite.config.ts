@@ -34,6 +34,25 @@ const thirdPartyLicenses = (): Plugin => ({
     }
 });
 
+// The project logos shipped with the package: dist/assets/*, imported as 'onyks-web-ui/assets/logo.png'
+const PACKAGE_ASSETS = ['icon.png', 'logo.png'];
+
+const packageAssets = (): Plugin => ({
+    name: 'onyks-package-assets',
+    apply: (config, { command }) => command === 'build' && !!config.build?.lib,
+    generateBundle()
+    {
+        for (const file of PACKAGE_ASSETS)
+        {
+            this.emitFile({
+                type: 'asset',
+                fileName: `assets/${file}`,
+                source: fs.readFileSync(path.join(dirname, 'src', 'assets', file))
+            });
+        }
+    }
+});
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
     // Storybook serves its files from src/assets (staticDirs in .storybook/main.ts). Vite's default public/ folder
@@ -60,7 +79,7 @@ export default defineConfig({
     plugins: [dts({
         rollupTypes: true,
         tsconfigPath: './tsconfig.json'
-    }), thirdPartyLicenses()],
+    }), thirdPartyLicenses(), packageAssets()],
     esbuild: {
         tsconfigRaw: {
             compilerOptions: {

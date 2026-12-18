@@ -14,6 +14,12 @@
     --onyks-size-2xl: 1.75rem;
     --onyks-size-3xl: 2rem;
     --onyks-size-4xl: 2.5rem;
+
+    /* Height of controls that stand in one row (buttons, text fields) for each size */
+    --onyks-control-height-s: 1.875rem;
+    --onyks-control-height-m: 2.5rem;
+    --onyks-control-height-l: 3.125rem;
+    --onyks-control-height-xl: 3.75rem;
     
     --onyks-radius-sm: 4px;
     --onyks-radius-md: 8px;

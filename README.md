@@ -135,9 +135,22 @@ Every colour, size and spacing comes from CSS variables, so a theme can be adjus
 }
 ```
 
-The same variables can be used in your own CSS, so that your elements match the library: `--onyks-font`, `--onyks-size-*`, `--onyks-spacing-*`, `--onyks-radius-*` and the colours. The full list is in [Installation and usage](https://knonyks.github.io/onyks-web-ui/?path=/docs/installation-and-usage--docs).
+The same variables can be used in your own CSS, so that your elements match the library: `--onyks-font`, `--onyks-size-*`, `--onyks-spacing-*`, `--onyks-radius-*`, `--onyks-control-height-*` (height of buttons and text fields) and the colours. The full list is in [Installation and usage](https://knonyks.github.io/onyks-web-ui/?path=/docs/installation-and-usage--docs).
 
 Icons come from [Bootstrap Icons](https://icons.getbootstrap.com/). Elements that show an icon take its code point, e.g. `<onyks-tag icon="F5AF">`; it is on each icon's page.
+
+## 🖼️ Logos
+
+The package includes the ONYKS logo (`logo.png`) and the WebUI icon (`icon.png`), e.g. for an app header or an "About" page. With a bundler (Vite, webpack, Angular CLI…) import them like any other image:
+
+```js
+import logo from 'onyks-web-ui/assets/logo.png';
+import icon from 'onyks-web-ui/assets/icon.png';
+
+document.querySelector('#logo').src = logo;
+```
+
+Without a bundler, link to the files in `node_modules/onyks-web-ui/dist/assets/`. The logo is light, made for dark backgrounds; on a light background use `filter: invert(1)`.
 
 ## 🌍 Browser support
 

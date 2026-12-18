@@ -180,6 +180,11 @@ export class OnyksButton extends LitElement
             user-select: none;
         }
 
+        :host { --_control-height: var(--onyks-control-height-m, 2.5rem); }
+        :host([size="s"]) { --_control-height: var(--onyks-control-height-s, 1.875rem); }
+        :host([size="l"]) { --_control-height: var(--onyks-control-height-l, 3.125rem); }
+        :host([size="xl"]) { --_control-height: var(--onyks-control-height-xl, 3.75rem); }
+
         :host([block])
         {
             display: flex;
@@ -200,7 +205,7 @@ export class OnyksButton extends LitElement
             justify-content: center;
             gap: 0.5em;
             width: 100%;
-            min-height: 2.5em;
+            min-height: var(--_control-height);
             margin: 0;
             padding: 0.5em 1em;
             border: 1px solid transparent;
